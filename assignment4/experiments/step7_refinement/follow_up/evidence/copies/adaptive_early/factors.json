@@ -1,0 +1,9 @@
+{
+  "margin": 0.25,
+  "adaptive": {
+    "wall_full_mm": 4.0,
+    "wall_fade_mm": 5.5,
+    "anatomy_fade_mm": 8.0,
+    "cap_N": 2.5
+  }
+}

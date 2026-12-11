@@ -1,0 +1,7 @@
+{
+  "samples": 1440,
+  "stronger_bias_samples": 112,
+  "max_axial_bias_N": 1.1102230246251565e-16,
+  "max_tangential_bias_N": 8.659739592076221e-15,
+  "desired_axial_displacement_preserved_sign": true
+}

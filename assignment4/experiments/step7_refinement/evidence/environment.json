@@ -1,0 +1,12 @@
+{
+  "baseline": "d3701beb4fd38480f02456a0c65a7f61bb1c5fff",
+  "branch": "dev/vincent",
+  "python": "3.13.11",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "matplotlib": "3.11.2",
+  "pytest": "9.2.0",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "force_limit_N": 5.0,
+  "dt_s": 0.02
+}

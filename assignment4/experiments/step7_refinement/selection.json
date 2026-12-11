@@ -1,0 +1,7 @@
+{
+  "selected_before_holdout": "margin_quintic",
+  "paired_baseline": "baseline",
+  "comparison_only": ["margin_quintic_brake3"],
+  "decision": "Use a 0.25 mm non-stopper margin and quintic approach. They passed the 11 official and tuning profiles. Keep the existing cooperative gain curve: the slower brake variant reduced postprocessed acceleration percentiles, with no detected safety-check or robustness gain and longer runs in 10 of 11 cases versus the otherwise identical combination.",
+  "validation_rule": "Run the frozen baseline and candidate once on the seven held-out force cases. Report any failure without tuning on those cases."
+}

@@ -1,0 +1,4 @@
+{
+  "margin_quintic": {"margin": 0.25, "quintic": true},
+  "margin_quintic_brake3": {"margin": 0.25, "quintic": true, "brake": 3.0}
+}

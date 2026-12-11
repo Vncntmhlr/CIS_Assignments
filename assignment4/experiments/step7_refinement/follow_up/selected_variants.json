@@ -1,0 +1,17 @@
+{
+  "adaptive_narrow": {"adaptive": {"wall_full_mm": 0.55, "wall_fade_mm": 2.0, "anatomy_fade_mm": 3.0, "cap_N": 2.5}},
+  "adaptive_wide": {"adaptive": {"wall_full_mm": 2.0, "wall_fade_mm": 5.0, "anatomy_fade_mm": 4.0, "cap_N": 2.5}},
+  "adaptive_early": {"adaptive": {"wall_full_mm": 4.0, "wall_fade_mm": 5.5, "anatomy_fade_mm": 8.0, "cap_N": 2.5}},
+  "static_pair": {"stiffness": 0.28, "force_cap": 2.4},
+  "wide_brake_3": {"brake": 3.0, "adaptive": {"wall_full_mm": 2.0, "wall_fade_mm": 5.0, "anatomy_fade_mm": 4.0, "cap_N": 2.5}},
+  "wide_shaft": {"shaft": true, "adaptive": {"wall_full_mm": 2.0, "wall_fade_mm": 5.0, "anatomy_fade_mm": 4.0, "cap_N": 2.5}},
+  "wide_shaft_brake_3": {"shaft": true, "brake": 3.0, "adaptive": {"wall_full_mm": 2.0, "wall_fade_mm": 5.0, "anatomy_fade_mm": 4.0, "cap_N": 2.5}},
+  "detour_wide": {"adaptive": {"wall_full_mm": 2.0, "wall_fade_mm": 5.0, "anatomy_fade_mm": 4.0, "cap_N": 2.65, "detour_fraction": 0.13}},
+  "detour_early": {"adaptive": {"wall_full_mm": 4.0, "wall_fade_mm": 5.5, "anatomy_fade_mm": 8.0, "cap_N": 2.65, "detour_fraction": 0.13}},
+  "intent_pair": {"intent_weight": 1.0},
+  "intent_pair_relaxed": {"intent_weight": 1.1},
+  "intent_shaft": {"shaft": true, "intent_weight": 1.0},
+  "intent_shaft_brake_3": {"shaft": true, "brake": 3.0, "intent_weight": 1.0},
+  "guarded_shaft": {"shaft": true, "intent_weight": 1.0, "axial_tol": 1e-10},
+  "guarded_shaft_brake_3": {"shaft": true, "brake": 3.0, "intent_weight": 1.0, "axial_tol": 1e-10}
+}

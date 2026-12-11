@@ -1,0 +1,38 @@
+[
+  {
+    "repeat": 1,
+    "base_median_us": 423.681,
+    "shaft_median_us": 498.19,
+    "base_p95_us": 464.255,
+    "shaft_p95_us": 533.008,
+    "added_paired_median_us": 74.74899999999997,
+    "max_command_difference": 1.5720931501039814e-14
+  },
+  {
+    "repeat": 2,
+    "base_median_us": 408.852,
+    "shaft_median_us": 483.203,
+    "base_p95_us": 441.599,
+    "shaft_p95_us": 529.104,
+    "added_paired_median_us": 76.67199999999997,
+    "max_command_difference": 1.5720931501039814e-14
+  },
+  {
+    "repeat": 3,
+    "base_median_us": 340.064,
+    "shaft_median_us": 352.588,
+    "base_p95_us": 385.697,
+    "shaft_p95_us": 388.131,
+    "added_paired_median_us": 12.687000000000012,
+    "max_command_difference": 1.5720931501039814e-14
+  },
+  {
+    "repeat": 4,
+    "base_median_us": 317.48,
+    "shaft_median_us": 361.007,
+    "base_p95_us": 354.901,
+    "shaft_p95_us": 396.125,
+    "added_paired_median_us": 41.85499999999996,
+    "max_command_difference": 1.5720931501039814e-14
+  }
+]

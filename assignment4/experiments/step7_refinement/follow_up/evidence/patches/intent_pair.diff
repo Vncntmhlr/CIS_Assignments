@@ -1,0 +1,61 @@
+--- a/src/student/virtual_fixtures.py
++++ b/src/student/virtual_fixtures.py
+@@ -15,7 +15,8 @@
+ 
+ JOINT_BOUND_MARGIN = 1e-8  # fraction of the feasible interval toward the smallest motion
+ CLEARANCE_CONSUMPTION = 0.05  # fraction per control sample
+-MINIMUM_CLEARANCE_MM = 0.05
++MINIMUM_CLEARANCE_MM = 0.25
++STOPPER_BASE_CLEARANCE_MM = 0.05
+ CENTERING_STIFFNESS_N_PER_MM = 0.1
+ CENTERING_FORCE_CAP_N = 1.0
+ 
+@@ -104,7 +105,8 @@
+         if distance <= structure.d_range:
+             gradient = structure.gradient_at(p_R)
+             rows.append(-gradient @ J_p)
+-            bounds.append(CLEARANCE_CONSUMPTION * max(distance - MINIMUM_CLEARANCE_MM, 0.0))
++            margin = STOPPER_BASE_CLEARANCE_MM if structure.type == "D" else MINIMUM_CLEARANCE_MM
++            bounds.append(CLEARANCE_CONSUMPTION * max(distance - margin, 0.0))
+     return np.asarray(rows, dtype=float).reshape(-1, 6), np.asarray(bounds, dtype=float)
+ 
+ 
+--- a/src/student/cooperative.py
++++ b/src/student/cooperative.py
+@@ -26,6 +26,7 @@
+ from src.tools.solver import LsqProblem
+ 
+ from .gains import kappa_combined
++from .intent_bias import guarded_spring
+ from .jacobian import jacobian_RT
+ from .wrench import resolve_wrench_to_tool, wrench_in_robot_frame
+ from .virtual_fixtures import (
+@@ -66,7 +67,8 @@
+             over the limit your gains impose.
+     """
+     gain = kappa_combined(scene.structures, scene.distances(p_R), phi_max)
+-    force = np.asarray(phi_R, dtype=float).reshape(3) + centering_bias(scene, p_R)
++    hand_force = np.asarray(phi_R, dtype=float).reshape(3)
++    force = hand_force + guarded_spring(scene, p_R, hand_force, centering_bias(scene, p_R), 1.0)
+     force_norm = np.linalg.norm(force)
+     if force_norm > phi_max:
+         force *= phi_max / force_norm
+--- /dev/null
++++ b/src/student/intent_bias.py
+@@ -0,0 +1,16 @@
++"""Stronger radial spring bounded by the surgeon's outward request."""
++import numpy as np
++
++
++def guarded_spring(scene, point, hand, spring, outward_multiplier):
++    """Apply extra centering only during hand-driven insertion and outward push."""
++    tube_rotation = scene.F_tube.R.matrix
++    local = scene.to_tube(point)
++    radius = np.linalg.norm(local[:2])
++    if not (-scene.L_tube <= local[2] <= 0.0) or radius < 1e-12 or hand @ tube_rotation[:, 2] >= 0.0:
++        return spring
++    outward_axis = tube_rotation[:, :2] @ (local[:2] / radius)
++    radial_request = float(hand @ outward_axis)
++    base_magnitude = np.linalg.norm(spring)
++    stronger_magnitude = min(0.28 * radius, 2.4, outward_multiplier * radial_request)
++    return -max(base_magnitude, stronger_magnitude) * outward_axis

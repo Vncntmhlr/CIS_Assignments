@@ -1,0 +1,27 @@
+--- a/src/student/approach.py
++++ b/src/student/approach.py
+@@ -29,9 +29,8 @@
+ 
+ IK_SAMPLES = 201
+ JOINT_LIMIT_FRACTION = 0.90
+-RAMP_FRACTION = 0.20
+-PEAK_NORMALIZED_SPEED = 1.0 / (1.0 - RAMP_FRACTION)
+-NORMALIZED_ACCELERATION = PEAK_NORMALIZED_SPEED / RAMP_FRACTION
++PEAK_NORMALIZED_SPEED = 15.0 / 8.0
++NORMALIZED_ACCELERATION = 10.0 / np.sqrt(3.0)
+ POSE_WEIGHTS = np.array([150.0, 150.0, 150.0, 1.0, 1.0, 1.0])
+ 
+ 
+@@ -106,11 +105,7 @@
+         return 1.0
+ 
+     u = t / plan.T
+-    if u < RAMP_FRACTION:
+-        return 0.5 * NORMALIZED_ACCELERATION * u**2
+-    if u <= 1.0 - RAMP_FRACTION:
+-        return PEAK_NORMALIZED_SPEED * (u - 0.5 * RAMP_FRACTION)
+-    return 1.0 - 0.5 * NORMALIZED_ACCELERATION * (1.0 - u)**2
++    return u**3 * (10.0 + u * (-15.0 + 6.0 * u))
+ 
+ 
+ def approach_step(state, F_RT: Frame, J_RT, F_target: Frame, limits, dt) -> np.ndarray:

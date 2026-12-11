@@ -1,0 +1,20 @@
+--- a/src/student/gains.py
++++ b/src/student/gains.py
+@@ -25,7 +25,7 @@
+ safe-speed threshold and distance.
+ """
+ 
+-from math import inf, sqrt
++from math import expm1, inf, sqrt
+ 
+ from src.simulation.constants import DT, PHI_MAX, R_TUBE, V_FREE
+ 
+@@ -65,6 +65,8 @@
+     # can begin braking beyond d_range, the range of the hard SDF fixture.
+     sample_travel = FREE_SPACE_SPEED_MM_S * DT
+     braking_distance = max(d - slow_distance - sample_travel, 0.0)
++    transition_width = 0.75
++    braking_distance += transition_width * expm1(-braking_distance / transition_width)
+     braking_speed = sqrt(slow_speed**2 + 2.0 * BRAKING_ACCEL_MM_S2 * braking_distance)
+     return min(FREE_SPACE_SPEED_MM_S, braking_speed)
+ 

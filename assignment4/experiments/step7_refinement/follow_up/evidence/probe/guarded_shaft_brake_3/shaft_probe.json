@@ -1,0 +1,758 @@
+[
+  {
+    "depth_mm": 5.0,
+    "tilt_rad": -0.03,
+    "force_N": [
+      -3.0,
+      0.0,
+      -3.6
+    ],
+    "initial_rim_clearance_mm": 0.005,
+    "initial_tip_clearance_mm": 0.15196465846279317,
+    "max_shaft_radius_mm": 9.995012971387697,
+    "min_tip_clearance_mm": 0.15196465846279317,
+    "binding_rows": 7,
+    "rc_counts": {
+      "1": 0,
+      "2": 0,
+      "4": 0
+    },
+    "error": null,
+    "trace": "pose_00"
+  },
+  {
+    "depth_mm": 5.0,
+    "tilt_rad": -0.03,
+    "force_N": [
+      -3.0,
+      0.0,
+      -3.6
+    ],
+    "initial_rim_clearance_mm": 0.02,
+    "initial_tip_clearance_mm": 0.16695522741956204,
+    "max_shaft_radius_mm": 9.980013072914211,
+    "min_tip_clearance_mm": 0.16695522741956204,
+    "binding_rows": 7,
+    "rc_counts": {
+      "1": 0,
+      "2": 0,
+      "4": 0
+    },
+    "error": null,
+    "trace": "pose_01"
+  },
+  {
+    "depth_mm": 5.0,
+    "tilt_rad": -0.03,
+    "force_N": [
+      -3.0,
+      0.0,
+      -3.6
+    ],
+    "initial_rim_clearance_mm": 0.05,
+    "initial_tip_clearance_mm": 0.19693623449477826,
+    "max_shaft_radius_mm": 9.950013277819695,
+    "min_tip_clearance_mm": 0.19693623449477826,
+    "binding_rows": 7,
+    "rc_counts": {
+      "1": 0,
+      "2": 0,
+      "4": 0
+    },
+    "error": null,
+    "trace": "pose_02"
+  },
+  {
+    "depth_mm": 5.0,
+    "tilt_rad": -0.05,
+    "force_N": [
+      -3.0,
+      0.0,
+      -3.6
+    ],
+    "initial_rim_clearance_mm": 0.005,
+    "initial_tip_clearance_mm": 0.25001964277916855,
+    "max_shaft_radius_mm": 9.99501368021275,
+    "min_tip_clearance_mm": 0.25001964277916855,
+    "binding_rows": 13,
+    "rc_counts": {
+      "1": 0,
+      "2": 0,
+      "4": 0
+    },
+    "error": null,
+    "trace": "pose_03"
+  },
+  {
+    "depth_mm": 5.0,
+    "tilt_rad": -0.05,
+    "force_N": [
+      -3.0,
+      0.0,
+      -3.6
+    ],
+    "initial_rim_clearance_mm": 0.02,
+    "initial_tip_clearance_mm": 0.2650036771044544,
+    "max_shaft_radius_mm": 9.980013786095302,
+    "min_tip_clearance_mm": 0.2650036771044544,
+    "binding_rows": 15,
+    "rc_counts": {
+      "1": 0,
+      "2": 0,
+      "4": 0
+    },
+    "error": null,
+    "trace": "pose_04"
+  },
+  {
+    "depth_mm": 5.0,
+    "tilt_rad": -0.05,
+    "force_N": [
+      -3.0,
+      0.0,
+      -3.6
+    ],
+    "initial_rim_clearance_mm": 0.05,
+    "initial_tip_clearance_mm": 0.2949715231885328,
+    "max_shaft_radius_mm": 9.950013999801898,
+    "min_tip_clearance_mm": 0.29396314609935104,
+    "binding_rows": 17,
+    "rc_counts": {
+      "1": 0,
+      "2": 0,
+      "4": 0
+    },
+    "error": null,
+    "trace": "pose_05"
+  },
+  {
+    "depth_mm": 5.0,
+    "tilt_rad": -0.08,
+    "force_N": [
+      -3.0,
+      0.0,
+      -3.6
+    ],
+    "initial_rim_clearance_mm": 0.005,
+    "initial_tip_clearance_mm": 0.3974133973211913,
+    "max_shaft_radius_mm": 9.995014794924165,
+    "min_tip_clearance_mm": 0.3974133973211913,
+    "binding_rows": 20,
+    "rc_counts": {
+      "1": 0,
+      "2": 0,
+      "4": 0
+    },
+    "error": null,
+    "trace": "pose_06"
+  },
+  {
+    "depth_mm": 5.0,
+    "tilt_rad": -0.08,
+    "force_N": [
+      -3.0,
+      0.0,
+      -3.6
+    ],
+    "initial_rim_clearance_mm": 0.02,
+    "initial_tip_clearance_mm": 0.41238722380460224,
+    "max_shaft_radius_mm": 9.98001490772316,
+    "min_tip_clearance_mm": 0.41238722380460224,
+    "binding_rows": 20,
+    "rc_counts": {
+      "1": 0,
+      "2": 0,
+      "4": 0
+    },
+    "error": null,
+    "trace": "pose_07"
+  },
+  {
+    "depth_mm": 5.0,
+    "tilt_rad": -0.08,
+    "force_N": [
+      -3.0,
+      0.0,
+      -3.6
+    ],
+    "initial_rim_clearance_mm": 0.05,
+    "initial_tip_clearance_mm": 0.4423345091858675,
+    "max_shaft_radius_mm": 9.950015135406096,
+    "min_tip_clearance_mm": 0.4423345091858675,
+    "binding_rows": 20,
+    "rc_counts": {
+      "1": 0,
+      "2": 0,
+      "4": 0
+    },
+    "error": null,
+    "trace": "pose_08"
+  },
+  {
+    "depth_mm": 8.0,
+    "tilt_rad": -0.03,
+    "force_N": [
+      -3.0,
+      0.0,
+      -3.6
+    ],
+    "initial_rim_clearance_mm": 0.005,
+    "initial_tip_clearance_mm": 0.2400984580951384,
+    "max_shaft_radius_mm": 9.995013077887437,
+    "min_tip_clearance_mm": 0.2400984580951384,
+    "binding_rows": 5,
+    "rc_counts": {
+      "1": 0,
+      "2": 0,
+      "4": 0
+    },
+    "error": null,
+    "trace": "pose_09"
+  },
+  {
+    "depth_mm": 8.0,
+    "tilt_rad": -0.03,
+    "force_N": [
+      -3.0,
+      0.0,
+      -3.6
+    ],
+    "initial_rim_clearance_mm": 0.02,
+    "initial_tip_clearance_mm": 0.25508316269818465,
+    "max_shaft_radius_mm": 9.980013180400372,
+    "min_tip_clearance_mm": 0.25224866989199946,
+    "binding_rows": 5,
+    "rc_counts": {
+      "1": 0,
+      "2": 0,
+      "4": 0
+    },
+    "error": null,
+    "trace": "pose_10"
+  },
+  {
+    "depth_mm": 8.0,
+    "tilt_rad": -0.03,
+    "force_N": [
+      -3.0,
+      0.0,
+      -3.6
+    ],
+    "initial_rim_clearance_mm": 0.05,
+    "initial_tip_clearance_mm": 0.2850523587868814,
+    "max_shaft_radius_mm": 9.950013387305237,
+    "min_tip_clearance_mm": 0.2674230317095567,
+    "binding_rows": 8,
+    "rc_counts": {
+      "1": 0,
+      "2": 0,
+      "4": 0
+    },
+    "error": null,
+    "trace": "pose_11"
+  },
+  {
+    "depth_mm": 8.0,
+    "tilt_rad": -0.05,
+    "force_N": [
+      -3.0,
+      0.0,
+      -3.6
+    ],
+    "initial_rim_clearance_mm": 0.005,
+    "initial_tip_clearance_mm": 0.39690298457020035,
+    "max_shaft_radius_mm": 9.995014028202858,
+    "min_tip_clearance_mm": 0.36289904125366235,
+    "binding_rows": 19,
+    "rc_counts": {
+      "1": 0,
+      "2": 0,
+      "4": 0
+    },
+    "error": null,
+    "trace": "pose_12"
+  },
+  {
+    "depth_mm": 8.0,
+    "tilt_rad": -0.05,
+    "force_N": [
+      -3.0,
+      0.0,
+      -3.6
+    ],
+    "initial_rim_clearance_mm": 0.02,
+    "initial_tip_clearance_mm": 0.41187684722847173,
+    "max_shaft_radius_mm": 9.980014136568249,
+    "min_tip_clearance_mm": 0.3772107538244267,
+    "binding_rows": 20,
+    "rc_counts": {
+      "1": 0,
+      "2": 0,
+      "4": 0
+    },
+    "error": null,
+    "trace": "pose_13"
+  },
+  {
+    "depth_mm": 8.0,
+    "tilt_rad": -0.05,
+    "force_N": [
+      -3.0,
+      0.0,
+      -3.6
+    ],
+    "initial_rim_clearance_mm": 0.05,
+    "initial_tip_clearance_mm": 0.44182420547706336,
+    "max_shaft_radius_mm": 9.950014355303118,
+    "min_tip_clearance_mm": 0.40711278139658447,
+    "binding_rows": 20,
+    "rc_counts": {
+      "1": 0,
+      "2": 0,
+      "4": 0
+    },
+    "error": null,
+    "trace": "pose_14"
+  },
+  {
+    "depth_mm": 8.0,
+    "tilt_rad": -0.08,
+    "force_N": [
+      -3.0,
+      0.0,
+      -3.6
+    ],
+    "initial_rim_clearance_mm": 0.005,
+    "initial_tip_clearance_mm": 0.63251827416582,
+    "max_shaft_radius_mm": 9.995015549987114,
+    "min_tip_clearance_mm": 0.63251827416582,
+    "binding_rows": 20,
+    "rc_counts": {
+      "1": 0,
+      "2": 0,
+      "4": 0
+    },
+    "error": null,
+    "trace": "pose_15"
+  },
+  {
+    "depth_mm": 8.0,
+    "tilt_rad": -0.08,
+    "force_N": [
+      -3.0,
+      0.0,
+      -3.6
+    ],
+    "initial_rim_clearance_mm": 0.02,
+    "initial_tip_clearance_mm": 0.647474793471682,
+    "max_shaft_radius_mm": 9.980015667845786,
+    "min_tip_clearance_mm": 0.647474793471682,
+    "binding_rows": 20,
+    "rc_counts": {
+      "1": 0,
+      "2": 0,
+      "4": 0
+    },
+    "error": null,
+    "trace": "pose_16"
+  },
+  {
+    "depth_mm": 8.0,
+    "tilt_rad": -0.08,
+    "force_N": [
+      -3.0,
+      0.0,
+      -3.6
+    ],
+    "initial_rim_clearance_mm": 0.05,
+    "initial_tip_clearance_mm": 0.6773872138974841,
+    "max_shaft_radius_mm": 9.950015905772817,
+    "min_tip_clearance_mm": 0.6773872138974841,
+    "binding_rows": 20,
+    "rc_counts": {
+      "1": 0,
+      "2": 0,
+      "4": 0
+    },
+    "error": null,
+    "trace": "pose_17"
+  },
+  {
+    "depth_mm": 15.0,
+    "tilt_rad": -0.03,
+    "force_N": [
+      -3.0,
+      0.0,
+      -3.6
+    ],
+    "initial_rim_clearance_mm": 0.005,
+    "initial_tip_clearance_mm": 0.4456067013218483,
+    "max_shaft_radius_mm": 9.99501335827677,
+    "min_tip_clearance_mm": 0.3527581707951626,
+    "binding_rows": 12,
+    "rc_counts": {
+      "1": 0,
+      "2": 0,
+      "4": 0
+    },
+    "error": null,
+    "trace": "pose_18"
+  },
+  {
+    "depth_mm": 15.0,
+    "tilt_rad": -0.03,
+    "force_N": [
+      -3.0,
+      0.0,
+      -3.6
+    ],
+    "initial_rim_clearance_mm": 0.02,
+    "initial_tip_clearance_mm": 0.4605770855860385,
+    "max_shaft_radius_mm": 9.980013463313046,
+    "min_tip_clearance_mm": 0.36269477041152953,
+    "binding_rows": 12,
+    "rc_counts": {
+      "1": 0,
+      "2": 0,
+      "4": 0
+    },
+    "error": null,
+    "trace": "pose_19"
+  },
+  {
+    "depth_mm": 15.0,
+    "tilt_rad": -0.03,
+    "force_N": [
+      -3.0,
+      0.0,
+      -3.6
+    ],
+    "initial_rim_clearance_mm": 0.05,
+    "initial_tip_clearance_mm": 0.49051743715695295,
+    "max_shaft_radius_mm": 9.950013675334834,
+    "min_tip_clearance_mm": 0.38359310927612356,
+    "binding_rows": 14,
+    "rc_counts": {
+      "1": 0,
+      "2": 0,
+      "4": 0
+    },
+    "error": null,
+    "trace": "pose_20"
+  },
+  {
+    "depth_mm": 15.0,
+    "tilt_rad": -0.05,
+    "force_N": [
+      -3.0,
+      0.0,
+      -3.6
+    ],
+    "initial_rim_clearance_mm": 0.005,
+    "initial_tip_clearance_mm": 0.7392264477990569,
+    "max_shaft_radius_mm": 9.99501493053242,
+    "min_tip_clearance_mm": 0.6363584387046082,
+    "binding_rows": 16,
+    "rc_counts": {
+      "1": 0,
+      "2": 0,
+      "4": 0
+    },
+    "error": null,
+    "trace": "pose_21"
+  },
+  {
+    "depth_mm": 15.0,
+    "tilt_rad": -0.05,
+    "force_N": [
+      -3.0,
+      0.0,
+      -3.6
+    ],
+    "initial_rim_clearance_mm": 0.02,
+    "initial_tip_clearance_mm": 0.7541746659944497,
+    "max_shaft_radius_mm": 9.980015045379828,
+    "min_tip_clearance_mm": 0.6513360652244824,
+    "binding_rows": 16,
+    "rc_counts": {
+      "1": 0,
+      "2": 0,
+      "4": 0
+    },
+    "error": null,
+    "trace": "pose_22"
+  },
+  {
+    "depth_mm": 15.0,
+    "tilt_rad": -0.05,
+    "force_N": [
+      -3.0,
+      0.0,
+      -3.6
+    ],
+    "initial_rim_clearance_mm": 0.05,
+    "initial_tip_clearance_mm": 0.7840703619366813,
+    "max_shaft_radius_mm": 9.950015277244177,
+    "min_tip_clearance_mm": 0.6812578423793063,
+    "binding_rows": 16,
+    "rc_counts": {
+      "1": 0,
+      "2": 0,
+      "4": 0
+    },
+    "error": null,
+    "trace": "pose_23"
+  },
+  {
+    "depth_mm": 15.0,
+    "tilt_rad": -0.08,
+    "force_N": [
+      -3.0,
+      0.0,
+      -3.6
+    ],
+    "initial_rim_clearance_mm": 0.005,
+    "initial_tip_clearance_mm": 1.1799620584514692,
+    "max_shaft_radius_mm": 9.995017579026765,
+    "min_tip_clearance_mm": 1.1127459239673954,
+    "binding_rows": 19,
+    "rc_counts": {
+      "1": 0,
+      "2": 0,
+      "4": 0
+    },
+    "error": null,
+    "trace": "pose_24"
+  },
+  {
+    "depth_mm": 15.0,
+    "tilt_rad": -0.08,
+    "force_N": [
+      -3.0,
+      0.0,
+      -3.6
+    ],
+    "initial_rim_clearance_mm": 0.02,
+    "initial_tip_clearance_mm": 1.1948726787562656,
+    "max_shaft_radius_mm": 9.980017710811957,
+    "min_tip_clearance_mm": 1.1276912262674443,
+    "binding_rows": 19,
+    "rc_counts": {
+      "1": 0,
+      "2": 0,
+      "4": 0
+    },
+    "error": null,
+    "trace": "pose_25"
+  },
+  {
+    "depth_mm": 15.0,
+    "tilt_rad": -0.08,
+    "force_N": [
+      -3.0,
+      0.0,
+      -3.6
+    ],
+    "initial_rim_clearance_mm": 0.05,
+    "initial_tip_clearance_mm": 1.2246926089500931,
+    "max_shaft_radius_mm": 9.950017976942679,
+    "min_tip_clearance_mm": 1.1575316779860465,
+    "binding_rows": 19,
+    "rc_counts": {
+      "1": 0,
+      "2": 0,
+      "4": 0
+    },
+    "error": null,
+    "trace": "pose_26"
+  },
+  {
+    "depth_mm": 35.0,
+    "tilt_rad": -0.03,
+    "force_N": [
+      -3.0,
+      0.0,
+      -3.6
+    ],
+    "initial_rim_clearance_mm": 0.005,
+    "initial_tip_clearance_mm": 1.0316100716758623,
+    "max_shaft_radius_mm": 9.995014404195004,
+    "min_tip_clearance_mm": 0.8537698035153163,
+    "binding_rows": 7,
+    "rc_counts": {
+      "1": 0,
+      "2": 0,
+      "4": 0
+    },
+    "error": null,
+    "trace": "pose_27"
+  },
+  {
+    "depth_mm": 35.0,
+    "tilt_rad": -0.03,
+    "force_N": [
+      -3.0,
+      0.0,
+      -3.6
+    ],
+    "initial_rim_clearance_mm": 0.02,
+    "initial_tip_clearance_mm": 1.046533979161545,
+    "max_shaft_radius_mm": 9.9800145182815,
+    "min_tip_clearance_mm": 0.8687565482284807,
+    "binding_rows": 7,
+    "rc_counts": {
+      "1": 0,
+      "2": 0,
+      "4": 0
+    },
+    "error": null,
+    "trace": "pose_28"
+  },
+  {
+    "depth_mm": 35.0,
+    "tilt_rad": -0.03,
+    "force_N": [
+      -3.0,
+      0.0,
+      -3.6
+    ],
+    "initial_rim_clearance_mm": 0.05,
+    "initial_tip_clearance_mm": 1.0763806881266884,
+    "max_shaft_radius_mm": 9.950014748655072,
+    "min_tip_clearance_mm": 0.8987294431496782,
+    "binding_rows": 7,
+    "rc_counts": {
+      "1": 0,
+      "2": 0,
+      "4": 0
+    },
+    "error": null,
+    "trace": "pose_29"
+  },
+  {
+    "depth_mm": 35.0,
+    "tilt_rad": -0.05,
+    "force_N": [
+      -3.0,
+      0.0,
+      -3.6
+    ],
+    "initial_rim_clearance_mm": 0.005,
+    "initial_tip_clearance_mm": 1.7136226269052308,
+    "max_shaft_radius_mm": 9.995018086260078,
+    "min_tip_clearance_mm": 1.5351262272371606,
+    "binding_rows": 8,
+    "rc_counts": {
+      "1": 0,
+      "2": 0,
+      "4": 0
+    },
+    "error": null,
+    "trace": "pose_30"
+  },
+  {
+    "depth_mm": 35.0,
+    "tilt_rad": -0.05,
+    "force_N": [
+      -3.0,
+      0.0,
+      -3.6
+    ],
+    "initial_rim_clearance_mm": 0.02,
+    "initial_tip_clearance_mm": 1.7284792780574687,
+    "max_shaft_radius_mm": 9.98001821176118,
+    "min_tip_clearance_mm": 1.5490925066341799,
+    "binding_rows": 8,
+    "rc_counts": {
+      "1": 0,
+      "2": 0,
+      "4": 0
+    },
+    "error": null,
+    "trace": "pose_31"
+  },
+  {
+    "depth_mm": 35.0,
+    "tilt_rad": -0.05,
+    "force_N": [
+      -3.0,
+      0.0,
+      -3.6
+    ],
+    "initial_rim_clearance_mm": 0.05,
+    "initial_tip_clearance_mm": 1.7581904076807024,
+    "max_shaft_radius_mm": 9.9500184650459,
+    "min_tip_clearance_mm": 1.5770236620075515,
+    "binding_rows": 8,
+    "rc_counts": {
+      "1": 0,
+      "2": 0,
+      "4": 0
+    },
+    "error": null,
+    "trace": "pose_32"
+  },
+  {
+    "depth_mm": 35.0,
+    "tilt_rad": -0.08,
+    "force_N": [
+      -3.0,
+      0.0,
+      -3.6
+    ],
+    "initial_rim_clearance_mm": 0.005,
+    "initial_tip_clearance_mm": 2.732516765396591,
+    "max_shaft_radius_mm": 9.995023645756694,
+    "min_tip_clearance_mm": 2.52451513756027,
+    "binding_rows": 12,
+    "rc_counts": {
+      "1": 0,
+      "2": 0,
+      "4": 0
+    },
+    "error": null,
+    "trace": "pose_33"
+  },
+  {
+    "depth_mm": 35.0,
+    "tilt_rad": -0.08,
+    "force_N": [
+      -3.0,
+      0.0,
+      -3.6
+    ],
+    "initial_rim_clearance_mm": 0.02,
+    "initial_tip_clearance_mm": 2.74723448914295,
+    "max_shaft_radius_mm": 9.980023775112368,
+    "min_tip_clearance_mm": 2.5387007659483585,
+    "binding_rows": 12,
+    "rc_counts": {
+      "1": 0,
+      "2": 0,
+      "4": 0
+    },
+    "error": null,
+    "trace": "pose_34"
+  },
+  {
+    "depth_mm": 35.0,
+    "tilt_rad": -0.08,
+    "force_N": [
+      -3.0,
+      0.0,
+      -3.6
+    ],
+    "initial_rim_clearance_mm": 0.05,
+    "initial_tip_clearance_mm": 2.7766653288307284,
+    "max_shaft_radius_mm": 9.950024036074776,
+    "min_tip_clearance_mm": 2.5670636104790283,
+    "binding_rows": 12,
+    "rc_counts": {
+      "1": 0,
+      "2": 0,
+      "4": 0
+    },
+    "error": null,
+    "trace": "pose_35"
+  }
+]

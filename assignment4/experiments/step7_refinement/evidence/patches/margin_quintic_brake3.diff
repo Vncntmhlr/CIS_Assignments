@@ -1,0 +1,60 @@
+--- a/src/student/virtual_fixtures.py
++++ b/src/student/virtual_fixtures.py
+@@ -15,7 +15,8 @@
+ 
+ JOINT_BOUND_MARGIN = 1e-8  # fraction of the feasible interval toward the smallest motion
+ CLEARANCE_CONSUMPTION = 0.05  # fraction per control sample
+-MINIMUM_CLEARANCE_MM = 0.05
++MINIMUM_CLEARANCE_MM = 0.25
++STOPPER_BASE_CLEARANCE_MM = 0.05
+ CENTERING_STIFFNESS_N_PER_MM = 0.1
+ CENTERING_FORCE_CAP_N = 1.0
+ 
+@@ -104,7 +105,8 @@
+         if distance <= structure.d_range:
+             gradient = structure.gradient_at(p_R)
+             rows.append(-gradient @ J_p)
+-            bounds.append(CLEARANCE_CONSUMPTION * max(distance - MINIMUM_CLEARANCE_MM, 0.0))
++            margin = STOPPER_BASE_CLEARANCE_MM if structure.type == "D" else MINIMUM_CLEARANCE_MM
++            bounds.append(CLEARANCE_CONSUMPTION * max(distance - margin, 0.0))
+     return np.asarray(rows, dtype=float).reshape(-1, 6), np.asarray(bounds, dtype=float)
+ 
+ 
+--- a/src/student/gains.py
++++ b/src/student/gains.py
+@@ -32,7 +32,7 @@
+ FREE_SPACE_SPEED_MM_S = V_FREE
+ TUBE_SPEED_MM_S = 5.0
+ SAFETY_SPEED_MULTIPLIER = 0.8
+-BRAKING_ACCEL_MM_S2 = 5.0
++BRAKING_ACCEL_MM_S2 = 3.0
+ 
+ 
+ def _gain_at_force_limit(speed, phi_max):
+--- a/src/student/approach.py
++++ b/src/student/approach.py
+@@ -29,9 +29,8 @@
+ 
+ IK_SAMPLES = 201
+ JOINT_LIMIT_FRACTION = 0.90
+-RAMP_FRACTION = 0.20
+-PEAK_NORMALIZED_SPEED = 1.0 / (1.0 - RAMP_FRACTION)
+-NORMALIZED_ACCELERATION = PEAK_NORMALIZED_SPEED / RAMP_FRACTION
++PEAK_NORMALIZED_SPEED = 15.0 / 8.0
++NORMALIZED_ACCELERATION = 10.0 / np.sqrt(3.0)
+ POSE_WEIGHTS = np.array([150.0, 150.0, 150.0, 1.0, 1.0, 1.0])
+ 
+ 
+@@ -106,11 +105,7 @@
+         return 1.0
+ 
+     u = t / plan.T
+-    if u < RAMP_FRACTION:
+-        return 0.5 * NORMALIZED_ACCELERATION * u**2
+-    if u <= 1.0 - RAMP_FRACTION:
+-        return PEAK_NORMALIZED_SPEED * (u - 0.5 * RAMP_FRACTION)
+-    return 1.0 - 0.5 * NORMALIZED_ACCELERATION * (1.0 - u)**2
++    return u**3 * (10.0 + u * (-15.0 + 6.0 * u))
+ 
+ 
+ def approach_step(state, F_RT: Frame, J_RT, F_target: Frame, limits, dt) -> np.ndarray:

@@ -1,0 +1,206 @@
+{
+  "case": "hold_plus_x_plus_y",
+  "force": {
+    "constant": [
+      1.3,
+      1.8,
+      -4.45
+    ]
+  },
+  "error": null,
+  "plan_T": 7.98,
+  "wall_s": 9.01750351499959,
+  "flags": {
+    "1": 0,
+    "2": 0,
+    "4": 0
+  },
+  "approach": {
+    "name": "approach",
+    "duration": 7.999999999999917,
+    "path_dev_mm": 0.0005813438189132597,
+    "axis_dev_deg": 0.0016961837466651652,
+    "sync_err": 2.8929438727898216e-06,
+    "final_pos_err_mm": 2.6585959674648518e-08,
+    "final_rot_err_rad": 1.8894906993524915e-10,
+    "max_vel_ratio": 0.3269733081914897,
+    "max_acc_ratio": 0.8380440463238924,
+    "rc_nonzero": 0,
+    "checks": {
+      "tip path straight (max dev <= 0.50 mm)": true,
+      "fixed rotation axis (max dev <= 1.0 deg)": true,
+      "coordinated (|s_lin - s_rot| <= 0.01)": true,
+      "reached F_start (pos <= 0.10 mm, rot <= 1e-03 rad)": true,
+      "joint velocity limits respected": true,
+      "joint acceleration limits respected": true,
+      "stopped at the end": true
+    },
+    "passed": true,
+    "joint_accel_peak": [
+      12.841163405638312,
+      3.7391282669219703,
+      15.103611248912548,
+      0.10969970913815852,
+      0.052890564631061884,
+      0.09721090931889137
+    ],
+    "joint_jerk_peak": [
+      413.90721576247455,
+      93.45088396798141,
+      458.5493640902616,
+      3.3753708402909504,
+      1.4560526274748353,
+      2.935181487761368
+    ],
+    "joint_jerk_rms": [
+      31.378018256333814,
+      6.700101681063857,
+      33.39133816421836,
+      0.3083381837208537,
+      0.1289171988767804,
+      0.26470783015081756
+    ],
+    "normalized_joint_jerk_peak_per_s": 25.785933792026363,
+    "normalized_joint_jerk_rms_per_s": 1.5296489446051653,
+    "tip_speed_variation_mm_per_s": 46.84527919311596,
+    "tip_accel_rms_mm_per_s2": 9.275156174049961,
+    "tip_accel_99_mm_per_s2": 14.722188588605533,
+    "samples": 401
+  },
+  "cooperative": {
+    "name": "cooperative",
+    "duration": 177.26000000002105,
+    "final_stopper_distance": 0.199799147643148,
+    "structures": [
+      {
+        "name": "S1:Tube(A)",
+        "min_d": 2.321362791970411,
+        "penetrated": false,
+        "v_safe": null,
+        "d_safe": 0.0,
+        "max_speed_in_dsafe": null,
+        "speed_ok": true
+      },
+      {
+        "name": "S2:Donut(B)",
+        "min_d": 11.16208088974244,
+        "penetrated": false,
+        "v_safe": 2.0,
+        "d_safe": 3.0,
+        "max_speed_in_dsafe": null,
+        "speed_ok": true
+      },
+      {
+        "name": "S3:Donut(B)",
+        "min_d": 3.0374066710879157,
+        "penetrated": false,
+        "v_safe": 2.0,
+        "d_safe": 3.0,
+        "max_speed_in_dsafe": null,
+        "speed_ok": true
+      },
+      {
+        "name": "S4:Donut(B)",
+        "min_d": 5.03284272859951,
+        "penetrated": false,
+        "v_safe": 3.0,
+        "d_safe": 5.0,
+        "max_speed_in_dsafe": null,
+        "speed_ok": true
+      },
+      {
+        "name": "S5:Donut(B)",
+        "min_d": 3.1052054137586254,
+        "penetrated": false,
+        "v_safe": 2.0,
+        "d_safe": 3.0,
+        "max_speed_in_dsafe": null,
+        "speed_ok": true
+      },
+      {
+        "name": "S6:Sphere(C)",
+        "min_d": 0.44185861078165445,
+        "penetrated": false,
+        "v_safe": 1.0,
+        "d_safe": 3.0,
+        "max_speed_in_dsafe": 0.7139772335917293,
+        "speed_ok": true
+      },
+      {
+        "name": "S7:Sphere(C)",
+        "min_d": 0.2500025875820988,
+        "penetrated": false,
+        "v_safe": 1.0,
+        "d_safe": 3.0,
+        "max_speed_in_dsafe": 0.8000000000026145,
+        "speed_ok": true
+      },
+      {
+        "name": "S8:HalfPlane(D)",
+        "min_d": 0.199799147643148,
+        "penetrated": false,
+        "v_safe": 1.0,
+        "d_safe": 3.0,
+        "max_speed_in_dsafe": 0.7284215060025134,
+        "speed_ok": true
+      }
+    ],
+    "max_speed": 4.9377888714070695,
+    "mean_centerline_dev": 4.5391364415607125,
+    "max_centerline_dev": 7.6786372080295875,
+    "max_tilt_deg": 0.013727376073985281,
+    "max_shaft_radius": 7.6786372080295875,
+    "max_vel_ratio": 0.04526144380749948,
+    "max_acc_ratio": 0.9999999900000001,
+    "rc_nonzero": 0,
+    "checks": {
+      "no structure penetrated (all D >= 0)": true,
+      "speed <= v_safe within d_safe of every structure": true,
+      "halted within 0.2 mm of the stopper": true,
+      "robot stopped at the end": true,
+      "tool shaft stays inside the tube": true,
+      "joint velocity limits respected": true,
+      "joint acceleration limits respected": true
+    },
+    "passed": true,
+    "joint_accel_peak": [
+      24.999999749999944,
+      4.224877008039235,
+      24.99999975,
+      0.13089969259057124,
+      0.13089969259057765,
+      0.13089969259006884
+    ],
+    "joint_jerk_peak": [
+      1553.5871290678815,
+      211.05440616997274,
+      1184.6388106251127,
+      6.680817435045094,
+      7.753586293632128,
+      7.377299127673924
+    ],
+    "joint_jerk_rms": [
+      19.604897027298744,
+      2.3417954874780627,
+      17.27283112839203,
+      0.10844010017672609,
+      0.10991463271916493,
+      0.1009766029201751
+    ],
+    "normalized_joint_jerk_peak_per_s": 62.14348516271526,
+    "normalized_joint_jerk_rms_per_s": 0.7173467186035105,
+    "tip_speed_variation_mm_per_s": 27.516683269658273,
+    "tip_accel_rms_mm_per_s2": 1.0616806042398133,
+    "tip_accel_99_mm_per_s2": 3.0643610128229697,
+    "samples": 8864,
+    "min_anatomy_clearance_mm": 0.2500025875820988,
+    "shaft_exact_radius_mm": 7.678637208029588,
+    "seconds_below_0p1_mm_s": 7.5600000000000005,
+    "end_tube_pose_mm": [
+      2.478773735845607,
+      4.544155572214265,
+      -99.80020085235685
+    ]
+  },
+  "status": "PASS"
+}

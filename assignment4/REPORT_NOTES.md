@@ -1,5 +1,9 @@
 # Assignment 4 report notes
 
+The [final production controller and verification](#step-7--final-production-controller-and-verification)
+contains the current configuration and submission results. Steps 1–6 record
+the design and measurements at their respective development milestones.
+
 ## Step 1 — Analytical body Jacobians
 
 ### Goal and conventions
@@ -876,6 +880,224 @@ $0.25$ and $-0.25$ mm/s on joints 1 and 2. A synthetic incompatible
 fixture produced the intended infeasibility error.
 
 The very small positive S6 and S7 clearances characterize the
-nominal run. The linearized SDF constraints and sampled shaft check
-need further validation under other inputs. Extended robustness
-measurements and final report assembly are pending.
+nominal run at this milestone. The [final production results](#step-7--final-production-controller-and-verification)
+report the later clearance, shaft, and robustness experiments.
+
+## Step 7 — Final production controller and verification
+
+The controller moves from the initial pose to the tube entrance with
+coordinated translation and rotation, then follows the measured force
+through the tube. The cooperative objective balances tip displacement,
+axis alignment and radial guidance within the joint, clearance and speed
+limits. The tool stops at rest within 0.2 mm of D. The required program
+output is the logged tip pose and structure distances.
+[Assignment handout, pp. 2–4](2026_assignment_4.pdf#page=2)
+
+### Final formulations and settings
+
+**Approach.** The position follows $p_0+s(p_1-p_0)$ and the orientation
+follows $R_0\exp(s\log(R_0^\top R_1))$. The shared fraction integrates the
+20/60/20 trapezoidal velocity profile. The duration uses finite
+differences of 201 inverse-kinematics samples with
+$\dot q=q'\dot s$ and $\ddot q=q'\ddot s+q''\dot s^2$. Planning uses 90%
+of the joint speed and acceleration limits and rounds up to a 20 ms period.
+Each sample minimizes $\|W(J_{RT}\Delta q-\eta_{\rm des})\|^2$ with
+$W=\operatorname{diag}(150,150,150,1,1,1)$ in angular-then-linear body
+coordinates. Position, velocity, acceleration and advance braking constrain
+the joint increments in both phases.
+[Approach implementation](src/student/approach.py) · [Joint bounds](src/student/virtual_fixtures.py)
+
+**Tip fixtures.** Rotate the translation rows of the body Jacobian
+into robot coordinates to form $J_p$. With gradient $g_S$ pointing
+toward increasing SDF clearance, each in-range structure contributes
+$-g_S^\top J_p\Delta q\le\gamma\max(d_S-m_S,0)$. The controller may consume
+up to $\gamma=0.05$ of the available clearance per sample to first order.
+The non-D margin is 0.25 mm. The generic D margin and the cooperative
+terminal braking reserve both remain 0.05 mm. The TA loop halts when the
+measured D clearance is at most 0.2 mm and records the rest state.
+This adapts Lecture 9 Part II slide 48 and Exercise 5 Q9.
+[Tip fixtures](src/student/virtual_fixtures.py) · [Terminal reserve](src/student/cooperative.py)
+
+**Guarded centering and admittance.** Let $r$ be the radial offset in mm,
+$e_r$ its outward unit vector rotated into robot coordinates and $e_z$
+the tube axis in robot coordinates. The original magnitude is
+$m_0=\min(0.10r,1)$ N. For an inserted tip off the axis and measured
+insertion force $\phi_R^\top e_z<-10^{-10}$ N, the bias is
+
+$$m=\max\bigl(m_0,\min(0.28r,2.4,\phi_R^\top e_r)\bigr),\qquad b_R=-m e_r.$$
+
+The extra bias only acts when the hand requests enough outward motion.
+It can cancel that component and preserves the radial direction when
+the original bias would leave it outward. It adds no axial or tangential
+force. Outside the inserted depth, on the axis, or without downward
+input, the original spring applies. The small force threshold avoids
+activating the guard from roundoff on horizontal input. Add the bias to
+the tip-resolved hand force, saturate the sum to 5 N, then multiply by
+$\Delta t\,\kappa$. This adapts the spring-like guidance of Lecture 9
+Part II slide 49. [Guarded spring](src/student/intent_bias.py) ·
+[Force and displacement](src/student/cooperative.py)
+
+**Shaft rows.** Clip the 150 mm shaft centerline to the tube's axial
+interval. The radial norm along a straight segment is convex, so its
+maximum occurs at a clipped endpoint. The tip fixture covers the tip.
+At another endpoint let $\ell$ be the offset from the tip in mm, $a$
+the unit shaft axis, $J_\omega$ the robot-frame angular Jacobian, and
+$R_C$ the tube orientation in robot coordinates. The fixed-offset
+point Jacobian in tube coordinates is $J_\ell=R_C^\top(J_p-[\ell a]_\times J_\omega)$.
+An endpoint on an end plane can slide along the shaft. There $J_\ell$
+becomes $(I-a_C e_{z,C}^\top/a_{C,z})J_\ell$, where $a_C=R_C^\top a$.
+Project onto the outward radial unit vector and limit the predicted
+radius increase to $0.05\max(r_{\rm tube}-0.05\,{\rm mm}-r_\ell,0)$.
+These tube-only rows apply to both tracking and braking, consistent
+with the simplified shaft scope. [Shaft fixture implementation](src/student/shaft_rows.py) ·
+[Assignment handout, p. 4](2026_assignment_4.pdf#page=4)
+
+**Braking envelope and orientation.** The speed cap in mm/s is
+$v_S=\min(25,\sqrt{v_{{\rm low},S}^2+2a_{\rm eff}\max(d-d_{{\rm slow},S}-25\Delta t,0)})$,
+with $a_{\rm eff}=3$ mm/s². The reserve subtracts one sample of free-space
+travel. The tube uses its radius and 5 mm/s as the low-speed threshold
+and cap. Structures B, C and D use $d_S^{\rm safe}$ and $0.8v_S^{\rm safe}$.
+The combined gain is the minimum envelope divided by 5 N. The controller
+tracks the desired translation and shortest tool-to-tube tilt correction
+with a 150 mm angular scale. The axial spin squared term has a weight of
+$10^{-4}$. After a rejected solve, try the jointwise feasible increment
+nearest zero, then a constrained minimum-speed braking solve if needed.
+If braking is infeasible, report failure.
+[Starter braking hint and gain implementation](src/student/gains.py) ·
+[Controller and fallback](src/student/cooperative.py)
+
+### Execution and validation workflow
+
+~~~mermaid
+flowchart TD
+    Start["Notebook creates robot, scene and TrajectoryLog"]
+    Planning["move_tool_to → plan_approach samples IK and determines T"]
+    Approach["Read and log pose → test approach goal"]
+    Goal{"Pose reached at end of profile?"}
+    ATime{"TA approach timeout?"}
+    ASolve["Interpolate next pose → approach_step"]
+    AFail["Raise on timeout or failed solve"]
+    ACommand["Send Δq/Δt"]
+    Read["Halt approach → cooperative_control_mode reads and logs pose and SDFs"]
+    D{"D ≤ 0.2 mm?"}
+    Time{"TA cooperative timeout?"}
+    Wrench["Resolve measured wrist wrench at tip and rotate into robot frame"]
+    Bias["desired_tip_motion → guarded spring, saturation, minimum gain"]
+    Rows["cooperative_step → tip SDF rows, shaft rows and joint bounds"]
+    Try["Solve translation and orientation tracking"]
+    Brake["Use feasible braking fallback after rejected solve"]
+    Send["Send Δq/Δt"]
+    Fail["Raise and retain partial trajectory"]
+    Halt["TA halt records the final stopped state"]
+    Evaluate["TA evaluators check both phases → nominal notebook writes trajectory.csv"]
+    Profiles["Robustness and 23-profile replay → same controller loops"]
+    Unit["Independent official unit and simulator tests"]
+    Start --> Planning --> Approach --> Goal
+    Goal -- Yes --> Read
+    Goal -- No --> ATime
+    ATime -- Yes --> AFail
+    ATime -- No --> ASolve --> ACommand --> Approach
+    ASolve -. Solve failure .-> AFail
+    Read --> D
+    D -- Yes --> Halt --> Evaluate
+    D -- No --> Time
+    Time -- Yes --> Fail
+    Time -- No --> Wrench --> Bias --> Rows --> Try
+    Try -- Feasible --> Send --> Read
+    Try -- Rejected --> Brake
+    Brake -- Feasible --> Send
+    Brake -- Infeasible --> Fail
+    Start --> Profiles --> Evaluate
+    Start -. Test suite .-> Unit
+~~~
+
+### Experimental choices and trade-offs
+
+In the original clearance sweep, both 0.05 and 0.25 mm passed the
+six-case screen. The smallest measured internal clearance rose from
+0.0500 to 0.2500 mm, with a largest paired slowdown of 2.22%.
+The 1 and 2 mm variants each timed out on the three sustained pushes
+in that screen. The trapezoid keeps a constant-speed cruise as called
+for in the approach description. The tested quintic also passed the
+approach evaluation and reduced peak joint jerk by 96.8%, with a
+0.16 s longer approach and no constant-speed interval.
+
+At 0.25 mm non-D clearance, the original spring passed 12/15 development
+cases and 7/8 held-out cases. Two sustained pushes stalled against
+simultaneous wall and anatomy constraints. The third was still descending
+slowly near S7 at timeout. Single changes to stiffness or cap recovered
+none of the three. A static 0.28 N/mm and 2.4 N spring recovered all three
+but could overcome the hand's radial request. Its median delay versus
+the original spring on the 12 common development passes was 4.09 s,
+versus 2.17 s for the guard at the same 5 mm/s² envelope. The SDF-gated
+trials recovered at most two. The final controller completed the three
+former timeouts in 190.36, 97.44 and 179.00 s. It completed the fresh
+baseline timeout in 103.78 s.
+
+The controlled 36-pose tilted-shaft probe found 29 crossings using tip
+constraints alone and zero with the shaft rows. The final combination
+also had zero crossings in those probes. An identical-state replay
+isolated about 35 µs median added CPU time per sample for the shaft
+rows, roughly 0.18% of the 20 ms period.
+
+Compared with the guarded spring and shaft rows at 5 mm/s², the final
+3 mm/s² envelope lowered median paired 99th-percentile tip acceleration
+by 39.4% in development and 36.7% in fresh validation. Median RMS tip
+acceleration fell 7.6% and 7.3%. Median completion time increased by
+1.50 s and 1.60 s. Both settings passed the same profiles. Compared
+with the 0.25 mm baseline, the final nominal run was 6.76 s slower and
+the longest shared-case slowdown was 18.26 s on the notebook +x push.
+[Lateral recovery figure](experiments/final_integration/report_evidence/lateral_recovery.png)
+
+### Verified production results
+
+The official suite passed **47/47**. The separate simulator group passed
+**28/28** and the quick student group passed **17/17**, with the two slow
+tests included in the full suite. All 12 notebook code cells executed
+in a clean Jupyter kernel and saved 10 figures. The nominal run and all
+four original robustness scenarios passed. The notebook CSV has **5,239**
+data rows. Its time, pose, joint and distance values match the independent
+nominal run to CSV precision. [Executed notebook](notebooks/assignment4_template.ipynb) ·
+[Required trajectory](notebooks/results/trajectory.csv)
+
+| Notebook run | Cooperative time (s) | Stopped D clearance (mm) |
+|---|---:|---:|
+| Nominal | 96.74 | 0.19461 |
+| No wobble | 101.24 | 0.19461 |
+| 0.6 rad tilt | 104.42 | 0.19605 |
+| Fast wobble | 106.30 | 0.19542 |
+| Constant +x push | 100.00 | 0.19372 |
+
+The approach ended at rest in **8.00 s** with maximum linear path
+deviation **0.000581 mm**, rotation-axis deviation **0.00170°**, and
+maximum translation/rotation fraction mismatch **2.89 × 10⁻⁶**.
+Approach joint speed and acceleration peaked at 32.70% and 83.80%
+of their limits. In the nominal cooperative run, peak tip speed was
+4.974 mm/s, mean radial deviation was 4.626 mm, maximum tilt was
+0.01627°, and maximum inserted shaft radius was 6.330 mm.
+[Nominal motion figure](experiments/final_integration/report_evidence/nominal_motion.png) ·
+[Nominal structure table](experiments/final_integration/report_evidence/nominal_clearances.csv)
+
+All **23/23** final profiles passed against the integrated source,
+including **15/15** development and **8/8** frozen fresh profiles.
+Every trajectory array matched the approved study counterpart exactly.
+There were zero penetrations, safe-speed violations, clipping flags,
+or rejected tracking solves. The D stop interval was **0.19352–0.19969 mm**.
+The minimum B/C clearance was **0.25000 mm** to the reported precision
+and the minimum including the tube wall was **0.24422 mm**. The maximum
+inserted-shaft radius was **9.75578 mm** of 10 mm. Measured speed in each
+structure's safe region stayed at or below 80.0% of the relevant limit
+to the reported precision. Simulated cooperative times ranged from
+77.32 s to 190.36 s. [Per-profile results](experiments/final_integration/report_evidence/validation_profiles.csv) ·
+[Exact summary metrics](experiments/final_integration/report_evidence/validation_summary.json)
+
+### Remaining limitations
+
+The 0.25 mm margin is a first-order target. A finite step along the
+curved wall produced the slightly lower measured clearance above.
+Shaft validation uses a centerline model and short tilted-start probes.
+It does not cover finite shaft radius, shaft contacts with internal
+anatomy, or recovery from a penetrated state. A sustained force with no
+feasible component or insufficient insertion can still leave the tool
+stationary. The tested profiles establish these simulation results
+under the supplied model and limits.

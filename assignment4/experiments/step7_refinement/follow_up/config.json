@@ -1,0 +1,29 @@
+{
+  "pinned_commit": "d3701beb4fd38480f02456a0c65a7f61bb1c5fff",
+  "candidate_baseline": {"margin": 0.25},
+  "variants": {
+    "base025": {},
+    "stiff_000": {"stiffness": 0.0},
+    "stiff_005": {"stiffness": 0.05},
+    "stiff_020": {"stiffness": 0.2},
+    "stiff_035": {"stiffness": 0.35},
+    "cap_050": {"force_cap": 0.5},
+    "cap_150": {"force_cap": 1.5},
+    "cap_250": {"force_cap": 2.5},
+    "shaft": {"shaft": true},
+    "brake_3": {"brake": 3.0}
+  },
+  "screen": ["nominal", "notebook_fast", "notebook_plus_x", "hold_plus_y_strong",
+             "hold_minus_x_strong", "hold_minus_x_minus_y", "hold_plus_x_plus_y"],
+  "diagnostic": ["hold_minus_x_strong", "hold_minus_x_minus_y", "hold_plus_x_plus_y"],
+  "fresh": {
+    "fresh_minus_x_21": {"constant": [-2.1, 0.25, -4.45]},
+    "fresh_right_up_diagonal": {"constant": [1.45, 1.65, -4.45]},
+    "fresh_left_down_diagonal": {"constant": [-1.75, -1.30, -4.42]},
+    "fresh_plus_y_25": {"constant": [0.1, 2.5, -4.29]},
+    "fresh_sideways_right": {"constant": [2.35, -0.4, -4.27]},
+    "fresh_wobble_reversed": {"tilt": 0.57, "wx": 0.42, "wz": -1.34, "tilt_phase": 0.95, "azimuth_phase": -2.55},
+    "fresh_wobble_slow": {"tilt": 0.58, "wx": 0.19, "wz": 0.33, "tilt_phase": -1.12, "azimuth_phase": 1.85},
+    "fresh_wobble_mixed": {"tilt": 0.43, "wx": 1.06, "wz": 1.48, "tilt_phase": 2.21, "azimuth_phase": 0.3}
+  }
+}

@@ -1,0 +1,84 @@
+--- a/src/student/virtual_fixtures.py
++++ b/src/student/virtual_fixtures.py
+@@ -15,7 +15,8 @@
+ 
+ JOINT_BOUND_MARGIN = 1e-8  # fraction of the feasible interval toward the smallest motion
+ CLEARANCE_CONSUMPTION = 0.05  # fraction per control sample
+-MINIMUM_CLEARANCE_MM = 0.05
++MINIMUM_CLEARANCE_MM = 0.25
++STOPPER_BASE_CLEARANCE_MM = 0.05
+ CENTERING_STIFFNESS_N_PER_MM = 0.1
+ CENTERING_FORCE_CAP_N = 1.0
+ 
+@@ -104,7 +105,8 @@
+         if distance <= structure.d_range:
+             gradient = structure.gradient_at(p_R)
+             rows.append(-gradient @ J_p)
+-            bounds.append(CLEARANCE_CONSUMPTION * max(distance - MINIMUM_CLEARANCE_MM, 0.0))
++            margin = STOPPER_BASE_CLEARANCE_MM if structure.type == "D" else MINIMUM_CLEARANCE_MM
++            bounds.append(CLEARANCE_CONSUMPTION * max(distance - margin, 0.0))
+     return np.asarray(rows, dtype=float).reshape(-1, 6), np.asarray(bounds, dtype=float)
+ 
+ 
+--- /dev/null
++++ b/src/student/shaft_rows.py
+@@ -0,0 +1,40 @@
++"""Experimental linearization of shaft containment in the finite tube."""
++import numpy as np
++
++from src.tools.evaluation import SHAFT_LENGTH
++from src.tools.frames import skew
++
++SHAFT_MARGIN_MM = 0.05
++
++
++def shaft_endpoints(z_tip, z_axis, tube_length):
++    """Return (shaft offset, sliding through a tube end plane) for both ends."""
++    if abs(z_axis) < 1e-12:
++        return [(0.0, False), (SHAFT_LENGTH, False)] if -tube_length <= z_tip <= 0 else []
++    end_plane_offsets = sorted((-z_tip / z_axis, (-tube_length - z_tip) / z_axis))
++    first, last = max(0.0, end_plane_offsets[0]), min(SHAFT_LENGTH, end_plane_offsets[1])
++    if first > last:
++        return []
++    return [(first, first > 0.0), (last, last < SHAFT_LENGTH)]
++
++
++def shaft_constraints(scene, p_R, tool_axis, J_p, J_angular, gamma):
++    """Rows for radial clearance at the extremes of the inserted centerline."""
++    rotation = scene.F_tube.R.matrix
++    local_tip = scene.to_tube(p_R)
++    local_axis = rotation.T @ tool_axis
++    rows, bounds = [], []
++    for offset, slides in shaft_endpoints(local_tip[2], local_axis[2], scene.L_tube):
++        if offset == 0.0:
++            continue  # covered by the tip fixture
++        local_point = local_tip + offset * local_axis
++        radial = local_point[:2]
++        radius = np.linalg.norm(radial)
++        if radius < 1e-12:
++            continue  # radial direction undefined, with full clearance
++        point_J = rotation.T @ (J_p - skew(offset * tool_axis) @ J_angular)
++        if slides:
++            point_J -= np.outer(local_axis / local_axis[2], point_J[2])
++        rows.append((radial / radius) @ point_J[:2])
++        bounds.append(gamma * max(scene.r_tube - SHAFT_MARGIN_MM - radius, 0.0))
++    return np.array(rows).reshape(-1, 6), np.array(bounds)
+--- a/src/student/cooperative.py
++++ b/src/student/cooperative.py
+@@ -26,6 +26,7 @@
+ from src.tools.solver import LsqProblem
+ 
+ from .gains import kappa_combined
++from .shaft_rows import shaft_constraints
+ from .jacobian import jacobian_RT
+ from .wrench import resolve_wrench_to_tool, wrench_in_robot_frame
+ from .virtual_fixtures import (
+@@ -115,6 +116,8 @@
+                 G = np.vstack((G, -structure.gradient_at(p_R) @ J_p))
+                 remaining = max(distance - STOPPER_CLEARANCE_MM, 0.0)
+                 h = np.append(h, CLEARANCE_CONSUMPTION * remaining)
++    shaft_G, shaft_h = shaft_constraints(scene, p_R, tool_axis, J_p, J_angular, CLEARANCE_CONSUMPTION)
++    G, h = np.vstack((G, shaft_G)), np.concatenate((h, shaft_h))
+     lb, ub = joint_motion_bounds(state.q, state.qdot, limits, dt)
+     problem = LsqProblem(6)
+     problem.add_objective(J_p, dp_desired, name="desired tip displacement")

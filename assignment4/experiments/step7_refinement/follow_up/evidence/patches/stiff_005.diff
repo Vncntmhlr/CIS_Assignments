@@ -1,0 +1,24 @@
+--- a/src/student/virtual_fixtures.py
++++ b/src/student/virtual_fixtures.py
+@@ -15,8 +15,9 @@
+ 
+ JOINT_BOUND_MARGIN = 1e-8  # fraction of the feasible interval toward the smallest motion
+ CLEARANCE_CONSUMPTION = 0.05  # fraction per control sample
+-MINIMUM_CLEARANCE_MM = 0.05
+-CENTERING_STIFFNESS_N_PER_MM = 0.1
++MINIMUM_CLEARANCE_MM = 0.25
++STOPPER_BASE_CLEARANCE_MM = 0.05
++CENTERING_STIFFNESS_N_PER_MM = 0.05
+ CENTERING_FORCE_CAP_N = 1.0
+ 
+ 
+@@ -104,7 +105,8 @@
+         if distance <= structure.d_range:
+             gradient = structure.gradient_at(p_R)
+             rows.append(-gradient @ J_p)
+-            bounds.append(CLEARANCE_CONSUMPTION * max(distance - MINIMUM_CLEARANCE_MM, 0.0))
++            margin = STOPPER_BASE_CLEARANCE_MM if structure.type == "D" else MINIMUM_CLEARANCE_MM
++            bounds.append(CLEARANCE_CONSUMPTION * max(distance - margin, 0.0))
+     return np.asarray(rows, dtype=float).reshape(-1, 6), np.asarray(bounds, dtype=float)
+ 
+ 

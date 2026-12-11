@@ -1,0 +1,143 @@
+diff --git a/assignment4/notebooks/assignment4_template.ipynb b/assignment4/notebooks/assignment4_template.ipynb
+index ddff8cb6..4d481ebc 100644
+--- a/assignment4/notebooks/assignment4_template.ipynb
++++ b/assignment4/notebooks/assignment4_template.ipynb
+@@ -47,10 +47,19 @@
+   },
+   {
+    "cell_type": "code",
+-   "execution_count": 1,
++   "execution_count": 13,
+    "id": "b9cfe9fd",
+    "metadata": {},
+-   "outputs": [],
++   "outputs": [
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "The autoreload extension is already loaded. To reload it, use:\n",
++      "  %reload_ext autoreload\n"
++     ]
++    }
++   ],
+    "source": [
+     "%load_ext autoreload\n",
+     "%autoreload 2\n",
+@@ -90,7 +99,7 @@
+   },
+   {
+    "cell_type": "code",
+-   "execution_count": 2,
++   "execution_count": 14,
+    "id": "efb9839c",
+    "metadata": {},
+    "outputs": [
+@@ -124,7 +133,7 @@
+   },
+   {
+    "cell_type": "code",
+-   "execution_count": 3,
++   "execution_count": 15,
+    "id": "3d27e572",
+    "metadata": {},
+    "outputs": [
+@@ -170,7 +179,7 @@
+   },
+   {
+    "cell_type": "code",
+-   "execution_count": 4,
++   "execution_count": 16,
+    "id": "195c5f11",
+    "metadata": {},
+    "outputs": [
+@@ -201,7 +210,7 @@
+   },
+   {
+    "cell_type": "code",
+-   "execution_count": 5,
++   "execution_count": 17,
+    "id": "fdabe2dd",
+    "metadata": {},
+    "outputs": [
+@@ -240,7 +249,7 @@
+   },
+   {
+    "cell_type": "code",
+-   "execution_count": 6,
++   "execution_count": 18,
+    "id": "0447fc5b",
+    "metadata": {},
+    "outputs": [
+@@ -248,7 +257,7 @@
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "ApproachPlan(F_start=<data_types.nominal_types.Frame object at 0x777a32160470>, F_goal=<data_types.nominal_types.Frame object at 0x777a352d4190>, T=7.98)\n",
++      "ApproachPlan(F_start=<data_types.nominal_types.Frame object at 0x777a3266eb10>, F_goal=<data_types.nominal_types.Frame object at 0x777a352d4190>, T=7.98)\n",
+       "rc flags raised: {1: 0, 2: 0, 4: 0}\n",
+       "=== approach : PASS\n",
+       "  duration                 8\n",
+@@ -282,7 +291,7 @@
+   },
+   {
+    "cell_type": "code",
+-   "execution_count": 7,
++   "execution_count": 19,
+    "id": "8304ecab",
+    "metadata": {},
+    "outputs": [
+@@ -330,7 +339,7 @@
+   },
+   {
+    "cell_type": "code",
+-   "execution_count": 8,
++   "execution_count": 20,
+    "id": "d7aeed0f",
+    "metadata": {},
+    "outputs": [
+@@ -366,7 +375,7 @@
+   },
+   {
+    "cell_type": "code",
+-   "execution_count": 9,
++   "execution_count": 21,
+    "id": "1e3a0396",
+    "metadata": {},
+    "outputs": [
+@@ -414,7 +423,7 @@
+   },
+   {
+    "cell_type": "code",
+-   "execution_count": 10,
++   "execution_count": 22,
+    "id": "8d3ef405",
+    "metadata": {},
+    "outputs": [
+@@ -489,7 +498,7 @@
+   },
+   {
+    "cell_type": "code",
+-   "execution_count": 11,
++   "execution_count": 23,
+    "id": "e31f8e6a",
+    "metadata": {},
+    "outputs": [
+@@ -520,7 +529,7 @@
+   },
+   {
+    "cell_type": "code",
+-   "execution_count": 12,
++   "execution_count": null,
+    "id": "c248171a",
+    "metadata": {},
+    "outputs": [
+@@ -531,7 +540,7 @@
+       "no wobble        PASS  99.8 s []\n",
+       "tilt 0.6 rad     PASS  99.2 s []\n",
+       "fast wobble      PASS  105.6 s []\n",
+-      "push toward +x   PASS  80.8 s []\n"
++      "push toward +x   PASS  90.4 s []\n"
+      ]
+     }
+    ],

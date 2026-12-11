@@ -1,0 +1,8 @@
+{
+  "shaft_cpu_ns": 156239187,
+  "shaft_rows_built": 4827,
+  "solve_calls": 4828,
+  "controller_cpu_ns": 2436302727,
+  "controller_calls": 4828,
+  "shaft_rows_binding": 0
+}

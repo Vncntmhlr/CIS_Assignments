@@ -1,0 +1,14 @@
+--- a/src/student/cooperative.py
++++ b/src/student/cooperative.py
+@@ -117,6 +117,11 @@
+                 h = np.append(h, CLEARANCE_CONSUMPTION * remaining)
+     lb, ub = joint_motion_bounds(state.q, state.qdot, limits, dt)
+     problem = LsqProblem(6)
++    current_speed = np.linalg.norm(J_p @ state.qdot)
++    max_rise_displacement = (current_speed + 1.5 * dt) * dt
++    desired_norm = np.linalg.norm(dp_desired)
++    if desired_norm > max_rise_displacement:
++        dp_desired = dp_desired * (max_rise_displacement / desired_norm)
+     problem.add_objective(J_p, dp_desired, name="desired tip displacement")
+     problem.add_objective(
+         ORIENTATION_LENGTH_MM * (tilt_projection @ J_angular),

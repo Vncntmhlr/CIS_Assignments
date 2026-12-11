@@ -1,0 +1,97 @@
+--- a/src/student/virtual_fixtures.py
++++ b/src/student/virtual_fixtures.py
+@@ -15,7 +15,8 @@
+ 
+ JOINT_BOUND_MARGIN = 1e-8  # fraction of the feasible interval toward the smallest motion
+ CLEARANCE_CONSUMPTION = 0.05  # fraction per control sample
+-MINIMUM_CLEARANCE_MM = 0.05
++MINIMUM_CLEARANCE_MM = 0.25
++STOPPER_BASE_CLEARANCE_MM = 0.05
+ CENTERING_STIFFNESS_N_PER_MM = 0.1
+ CENTERING_FORCE_CAP_N = 1.0
+ 
+@@ -104,7 +105,8 @@
+         if distance <= structure.d_range:
+             gradient = structure.gradient_at(p_R)
+             rows.append(-gradient @ J_p)
+-            bounds.append(CLEARANCE_CONSUMPTION * max(distance - MINIMUM_CLEARANCE_MM, 0.0))
++            margin = STOPPER_BASE_CLEARANCE_MM if structure.type == "D" else MINIMUM_CLEARANCE_MM
++            bounds.append(CLEARANCE_CONSUMPTION * max(distance - margin, 0.0))
+     return np.asarray(rows, dtype=float).reshape(-1, 6), np.asarray(bounds, dtype=float)
+ 
+ 
+--- a/src/student/cooperative.py
++++ b/src/student/cooperative.py
+@@ -26,6 +26,7 @@
+ from src.tools.solver import LsqProblem
+ 
+ from .gains import kappa_combined
++from .adaptive_bias import near_wall_bias
+ from .jacobian import jacobian_RT
+ from .wrench import resolve_wrench_to_tool, wrench_in_robot_frame
+ from .virtual_fixtures import (
+@@ -66,7 +67,8 @@
+             over the limit your gains impose.
+     """
+     gain = kappa_combined(scene.structures, scene.distances(p_R), phi_max)
+-    force = np.asarray(phi_R, dtype=float).reshape(3) + centering_bias(scene, p_R)
++    hand_force = np.asarray(phi_R, dtype=float).reshape(3)
++    force = hand_force + near_wall_bias(scene, p_R, hand_force, centering_bias(scene, p_R), {'wall_full_mm': 2.0, 'wall_fade_mm': 5.0, 'anatomy_fade_mm': 4.0, 'cap_N': 2.5})
+     force_norm = np.linalg.norm(force)
+     if force_norm > phi_max:
+         force *= phi_max / force_norm
+--- /dev/null
++++ b/src/student/adaptive_bias.py
+@@ -0,0 +1,52 @@
++"""Experimental wall-normal force conditioning. Keep the hand's axial intent."""
++import numpy as np
++
++from .virtual_fixtures import MINIMUM_CLEARANCE_MM
++
++
++def _proximity(clearance, full_distance, fade_distance):
++    u = np.clip((fade_distance - clearance) / (fade_distance - full_distance), 0.0, 1.0)
++    return u*u*(3.0 - 2.0*u)
++
++
++def near_wall_bias(scene, point, hand, spring, settings):
++    """Add radial guidance where an obstacle and the wall block an outward push."""
++    local = scene.to_tube(point)
++    radial = local.copy()
++    radial[2] = 0.0
++    radius = np.linalg.norm(radial)
++    rotation = scene.F_tube.R.matrix
++    if local[2] > 0.0 or local[2] < -scene.L_tube or radius < 1e-12:
++        return spring
++    if hand @ rotation[:, 2] >= 0.0:
++        return spring
++
++    wall_clearance = scene.r_tube - radius
++    wall_gate = _proximity(wall_clearance, settings["wall_full_mm"], settings["wall_fade_mm"])
++    if wall_gate == 0.0:
++        return spring
++
++    outward = rotation @ (radial / radius)
++    radial_request = max(float(hand @ outward), 0.0)
++    inward = -outward
++    boost = suppress = 0.0
++    for structure in scene:
++        if structure.type not in ("B", "C"):
++            continue
++        clearance = structure.distance_at(point)
++        anatomy_gate = _proximity(clearance, MINIMUM_CLEARANCE_MM + 0.5, settings["anatomy_fade_mm"])
++        if anatomy_gate == 0.0:
++            continue
++        gradient = structure.gradient_at(point)
++        if gradient @ inward < 0.0:
++            suppress = max(suppress, anatomy_gate)
++        elif gradient @ hand < 0.0:
++            boost = max(boost, anatomy_gate)
++
++    base_magnitude = np.linalg.norm(spring)
++    # Extra assistance cancels at most the requested outward component.
++    # Its force cap also scales down for low-force commands.
++    cancellation = min(radial_request, settings["cap_N"], 0.5*np.linalg.norm(hand))
++    reduced = base_magnitude * (1.0 - wall_gate*suppress)
++    extra = wall_gate * (1.0 - suppress) * boost * max(0.0, cancellation - base_magnitude)
++    return (reduced + extra) * inward

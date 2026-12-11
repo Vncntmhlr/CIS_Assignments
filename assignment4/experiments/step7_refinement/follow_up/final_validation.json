@@ -1,0 +1,11 @@
+{
+  "baseline": "base025",
+  "primary": "guarded_shaft_brake_3",
+  "comparison": "guarded_shaft",
+  "held_out_cases": [
+    "fresh_minus_x_21", "fresh_right_up_diagonal", "fresh_left_down_diagonal", "fresh_plus_y_25",
+    "fresh_sideways_right", "fresh_wobble_reversed", "fresh_wobble_slow", "fresh_wobble_mixed"
+  ],
+  "frozen_before_fresh_runs": true,
+  "rule": "Keep the guarded radial spring and tube-only shaft rows if the new profiles confirm the development gain in completions without new safety-check failures. Prefer the 3 mm/s^2 envelope if it preserves the 5 mm/s^2 completion and safety outcomes and retains a material reduction in tip acceleration for a small completion-time cost. If it causes a new failure or substantive delay, prefer the 5 mm/s^2 candidate. Treat any newly revealed failure as a limitation with no held-out tuning."
+}

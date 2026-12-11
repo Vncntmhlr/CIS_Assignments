@@ -1,0 +1,6 @@
+{
+  "recommended_candidate_frozen_before_confirmation": "margin_250",
+  "reason": "The handout describes uniform approach motion on pp. 2–3. Keep the baseline's 60% constant-speed cruise. The quintic comparison is retained as an optional profile if the course accepts a continuously varying approach speed.",
+  "change": "Only the non-stopper clearance becomes 0.25 mm. Both existing stopper rows retain 0.05 mm and the stop threshold stays 0.2 mm.",
+  "validation": "Repeat the original suite and tuning profiles, pair against baseline on the same initial seven holdouts, then check three fresh confirmation profiles. Keep this configuration frozen throughout."
+}

@@ -1,0 +1,6 @@
+{
+  "margin": 0.25,
+  "shaft": true,
+  "intent_weight": 1.0,
+  "axial_tol": 1e-10
+}

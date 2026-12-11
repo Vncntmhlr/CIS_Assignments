@@ -32,7 +32,7 @@ from src.simulation.constants import DT, PHI_MAX, R_TUBE, V_FREE
 FREE_SPACE_SPEED_MM_S = V_FREE
 TUBE_SPEED_MM_S = 5.0
 SAFETY_SPEED_MULTIPLIER = 0.8
-BRAKING_ACCEL_MM_S2 = 5.0
+BRAKING_ACCEL_MM_S2 = 3.0
 
 
 def _gain_at_force_limit(speed, phi_max):

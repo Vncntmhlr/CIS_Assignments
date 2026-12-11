@@ -26,11 +26,13 @@ from src.tools.frames import frame_Rp
 from src.tools.solver import LsqProblem
 
 from .gains import kappa_combined
+from .intent_bias import guarded_spring
 from .jacobian import jacobian_RT
-from .wrench import resolve_wrench_to_tool, wrench_in_robot_frame
+from .shaft_rows import shaft_constraints
 from .virtual_fixtures import (
     CLEARANCE_CONSUMPTION, centering_bias, joint_motion_bounds, structure_constraints,
 )
+from .wrench import resolve_wrench_to_tool, wrench_in_robot_frame
 
 
 ORIENTATION_LENGTH_MM = 150.0
@@ -66,7 +68,9 @@ def desired_tip_motion(phi_R, p_R, scene, dt, phi_max: float = PHI_MAX) -> np.nd
             over the limit your gains impose.
     """
     gain = kappa_combined(scene.structures, scene.distances(p_R), phi_max)
-    force = np.asarray(phi_R, dtype=float).reshape(3) + centering_bias(scene, p_R)
+    hand_force = np.asarray(phi_R, dtype=float).reshape(3)
+    base_bias = centering_bias(scene, p_R)
+    force = hand_force + guarded_spring(scene, p_R, hand_force, base_bias)
     force_norm = np.linalg.norm(force)
     if force_norm > phi_max:
         force *= phi_max / force_norm
@@ -115,6 +119,8 @@ def cooperative_step(state, F_RT: Frame, J_RT, scene, dp_desired, limits, dt) ->
                 G = np.vstack((G, -structure.gradient_at(p_R) @ J_p))
                 remaining = max(distance - STOPPER_CLEARANCE_MM, 0.0)
                 h = np.append(h, CLEARANCE_CONSUMPTION * remaining)
+    shaft_G, shaft_h = shaft_constraints(scene, p_R, tool_axis, J_p, J_angular, CLEARANCE_CONSUMPTION)
+    G, h = np.vstack((G, shaft_G)), np.concatenate((h, shaft_h))
     lb, ub = joint_motion_bounds(state.q, state.qdot, limits, dt)
     problem = LsqProblem(6)
     problem.add_objective(J_p, dp_desired, name="desired tip displacement")
