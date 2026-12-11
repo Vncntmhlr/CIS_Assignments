@@ -1016,3 +1016,158 @@ ZIP only with the report separate, and preserving the original course token
 and notebook code. Packaging helpers and verification evidence are separate
 from the upload files. The final report and its disclosure are handled by
 the student separately.
+
+## Final narrative report and Overleaf project — 2026-11-16
+
+**IMPLEMENTED.** `report/CIS_Assignment3_Overleaf/main.tex` is the complete
+English narrative report. Its cover retains Assignment 2's format, leaving
+names, JHED IDs and signature lines blank. It follows the updated root
+`AGENTS.md` and shared `TA_Report_Rubric_Reference.md`; Assignment 3's own
+handout/API take precedence over unrelated rubric examples. The final report
+and any author-specific disclosures remain separate from the code ZIP.
+
+The report includes exact marker coordinates/envelopes and camera dimensions;
+marker/pointer and frustum sketches; exact triangle/mesh geometry; Arun/SVD,
+patch-median initialization, MAD ICP, finite correction log, left-CT covariance
+and TRE derivations with variables, units and assumptions; two editable TikZ
+workflow diagrams; six concise pseudocode algorithms; component tests and
+measured performance; and complete 33-patch / 132-sample records for the
+submitted notebook's final headless fit. The diagrams show call/data flow,
+sampling/ICP loops, missing-body handling, failure conditions and the separate
+practice-only scoring path. No unrelated robot calibration is invented.
+
+**Measured evidence is kept separate.** The four-session seed 1/2/3/1 batch,
+the submitted notebook's stepwise session (114 used), and its fresh headless
+session (112 used, 20 MAD flags) are labeled separately. The report's final
+headless surface RMS is **0.146305 mm**, predicted RMS **0.079516 mm**, actual
+RMS **0.071 mm** at the original cell's recorded precision. The headless
+session's true outlier labels were not queried and its 20 flags are not
+presented as 20 true outliers. Full-precision report fields are the source of
+the tables. A deterministic offline replay reproduces that headless frame,
+mask and residuals with zero maximum elementwise frame difference and supplies
+the convergence figure; it is explicitly not another live server run.
+
+**VERIFIED.** The fixed-J Gaussian covariance test was rerun: 400 trials,
+mean squared Mahalanobis 6.0842 (finite-sample expectation 6.1304), 95% coverage
+0.953; one focused test passed in 0.77 s. This verifies the linear model only.
+Previously measured 97-test and multi-seed outcomes are retained with their
+original settings and limitations. Printed lecture-slide citations were
+checked against local primary decks: Frames 21–22, 114, 124–125; Rigid 3D/3D
+3–4, 17, 36–38; Localizers 51 and 59. Triangle formulas, MAD choices and scaled
+covariance application are identified as derivations/engineering adaptations.
+
+**VERIFIED layout and numbers.** The report compiles to **26 pages** with
+XeLaTeX via Tectonic 0.17.0. Rendered pages were visually inspected, including
+larger views of both flowcharts. No overfull boxes, undefined references or
+citations, or duplicate algorithm anchors remain. All 132 printed coordinates,
+residuals and decisions match the source report at their stated rounding.
+`report/evidence/evidence_summary.json` records the data/source hashes and
+`report/evidence/verification.json` the report checks. Credentials are not
+copied into report sources. Runtime code, original notebook, data, tests and
+the already-prepared code ZIP are unchanged. No commit or push was requested
+for the report and none was performed.
+
+Deliverables: `report/CIS_Assignment3_Overleaf.zip` (self-contained editable
+source, bibliography, figure PDFs and data macros) and
+`report/output/pdf/CIS_Assignment3_Report.pdf`. Report-build helpers and
+intermediate compiler files are excluded from the Overleaf ZIP.
+
+### Overleaf project verification (2026-11-20)
+
+**VERIFIED.** The student-provided Overleaf project
+`https://www.overleaf.com/project/6afa927354408ef325ef10b1` is editable.
+Its uploaded cover still used the Assignment 2 title and subtitle; those two
+metadata strings were corrected to "Surface Registration with a Tracked
+Pointer" and "Assignment 3: Design, Mathematical Methods, and Experimental
+Evaluation" through the web editor. Existing personal information and
+signatures were preserved. The web project recompiled and its log panel
+reported **0 errors and 0 warnings**. Its current compiler setting is
+**pdfLaTeX / TeX Live 2026**; this is a separate successful compile from the
+previously recorded local XeLaTeX verification. Project settings state that
+premium fast compilation servers are active; this does not establish the
+account's specific subscription or institutional entitlement.
+
+Screenshot evidence: `report/evidence/overleaf_cover_verified.png`.
+Only the web cover metadata was edited; the local report already had the
+correct titles. This check does not claim a new full review of the report or
+new numerical experiments. No Git commit or push was performed.
+
+### Approved device drawings and usability discussion (2026-11-20)
+
+**VERIFIED on Overleaf.** Section 2, *Device Design and Measurement Setup*,
+uses the two approved PNG sketches as panels of Figure 1. The left panel
+shows the reference array and its conceptual rigid mount on a whole-femur
+outline. The right panel shows the straight pointer, grip zone and 110 mm
+origin-to-tip offset. The caption points to Table 2 for implemented marker
+coordinates and identifies the differing view scales and schematic hardware.
+
+The section explains the grip and shorter lever arm under *Ergonomics*.
+*Clinical usability* explains the purpose of rigid attachment and identifies
+physical checks for fixation stability, access to sampling sites, and
+occlusion by the hand, drapes or instruments. The nominal tracking check
+remains simulation evidence. The live report recompiled with zero errors
+and warnings. It has 18 numbered pages before Appendix A (20 with the
+cover and abstract/contents), and 26 PDF pages overall. The updated figure
+and text appear on numbered page 2.
+
+Preview: `report/evidence/overleaf_device_design_verified.jpg`.
+
+### Final report and submission alignment audit (2026-11-20)
+
+**VERIFIED on Overleaf.** Removed the bibliography and 36 citation commands
+at the student's request, updated the build instructions, and retained
+internal figure, table, equation and appendix cross-references. The main
+text presents the approved device sketches and usability rationale, the
+mathematics, the two workflow diagrams, and the validation. Function
+interfaces and pseudocode moved to Appendix C. Code provenance and team
+contributions moved to Appendix D.
+
+The workflow now gives the actual setup order (select the patch plan before
+reading the initial frame), explains that the headless default scans all
+supplied boxes, and describes four fresh contacts per patch without assuming
+statistical independence. It identifies outlier truth as optional and outside
+the estimator. The report distinguishes sample reasons from the per-patch
+total of all unused attempts.
+
+**VERIFIED against the submission ZIP.** All packaged Assignment 3 Python
+modules, data, and requirements match the reviewed checkout. The ZIP notebook
+cell sources match the development notebook and its saved outputs match the
+isolated execution. All four practice and outlier summary rows, 33 patch
+rows, 132 sample rows, and the printed frame, correction and covariance agree
+with the saved evidence at their printed precision. A deterministic offline
+replay using the code extracted from the ZIP exactly reproduced the final
+frame, mask, residuals, covariance, and predicted TRE. In this saved headless
+fit, 112/132 samples were used, ICP converged in 38 updates, predicted TRE
+RMS was 0.079516 mm, and the saved practice-server actual TRE RMS was
+0.071 mm at the notebook's printed precision. No new live session was run.
+
+The full offline suite passed again: **97 tests, 42.44 s**, with unrelated
+third-party pytest plugin autoload disabled. The original optional notebook
+test cell still needs the full checkout, as documented in the submission ZIP.
+The code ZIP SHA-256 remains
+`d6d960cd4d2c9a41bfd2164f205702f4277bf286b07ac1739a9b7c0c6994fdc9`.
+
+The final clean Overleaf build reported **0 errors and 0 warnings**.
+Appendix A starts on numbered page 17, giving 16 main-text pages or 18 pages
+including the cover and abstract/contents. The PDF has 26 physical pages.
+Preview: `report/evidence/overleaf_alignment_audit.jpg`.
+
+### Final code submission check and receipt (2026-11-20)
+
+The uploaded archive is the previously reviewed 38-file code ZIP with the
+same SHA-256. A fresh full offline run passed **97 tests in 43.03 s**. Using
+the extracted ZIP, replaying the saved reference tips reproduced the fit
+exactly. A separate run through `run_registration` used a mock `Session`
+with those saved tips and reproduced the final pose, 38 updates, and
+112/132 accepted samples. Converting tips to mock observations and back
+rounded coordinates by up to 1.42e-14 mm. Two boundary matches selected
+different incident normals, giving predicted RMS 0.079306 mm, compared
+with 0.079516 mm for the exact tips. This is an offline sensitivity check,
+not a new live practice score.
+
+**SUBMITTED.** Gradescope extracted all 38 files and shows submission
+`450190224` as active for **Assignment 3 [Code]**, November 19 at 5:41 PM
+EST. The Gradescope entry has no configured autograder. The separate report
+was outside the scope of this upload.
+
+Receipt: `submission/verification/gradescope_submission.jpg`.

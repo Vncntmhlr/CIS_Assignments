@@ -45,7 +45,6 @@ def jacobian_RW(q) -> np.ndarray:
     R_WR = R_RW.T
 
     revolute_axes = np.column_stack(([1.0, 0.0, 0.0], R_x[:, 1], R_xy[:, 2]))
-    # All three rotary axes pass through the same wrist center.
     _, wrist_offset = frame_Rp(Robot.F_WE)
     lever_arm = R_RW @ wrist_offset
 

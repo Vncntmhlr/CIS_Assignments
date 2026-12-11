@@ -1,0 +1,740 @@
+% CIS I Assignment 3 report. Compile with XeLaTeX on Overleaf.
+% Cover identities and signatures are intentionally blank for the authors.
+\documentclass[11pt,letterpaper]{article}
+
+% ---------- Typography and page geometry ----------
+\usepackage[margin=1in,headheight=16pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
+\usepackage{setspace}
+\setstretch{1.06}
+\usepackage{parskip}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{2em}
+
+% ---------- Mathematics, figures and tables ----------
+\usepackage{amsmath,mathtools,bm}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{booktabs,tabularx,multirow,array}
+\usepackage{siunitx}
+\sisetup{detect-all,per-mode=symbol}
+\usepackage{float}
+\usepackage{needspace}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\usepackage{subcaption}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{lastpage}
+
+% ---------- Citations and cross references ----------
+\usepackage[colorlinks=true,linkcolor=darkblue,citecolor=darkblue,urlcolor=darkblue]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+
+% ---------- Color palette ----------
+\definecolor{darkblue}{HTML}{244B72}
+\definecolor{slate}{HTML}{526274}
+\definecolor{pale}{HTML}{F2F5F8}
+\definecolor{placeholdergray}{HTML}{727E8A}
+\definecolor{accent}{HTML}{2B7990}
+
+\titleformat{\section}{\Large\bfseries\color{darkblue}}{\thesection}{0.75em}{}
+\titleformat{\subsection}{\large\bfseries\color{darkblue}}{\thesubsection}{0.65em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{slate}}{\thesubsubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{2.1ex plus 0.5ex}{0.9ex}
+\titlespacing*{\subsection}{0pt}{1.6ex plus 0.3ex}{0.5ex}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{slate} CIS I \enspace/\enspace Assignment 3}
+\fancyhead[R]{\small\color{slate} Surface Registration}
+\fancyfoot[C]{\small\thepage\ of \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ---------- Project metadata: replace before submission ----------
+\newcommand{\coursename}{EN.601.455/655 Computer Integrated Surgery I}
+\newcommand{\reporttitle}{Surface Registration with a Tracked Pointer}
+\newcommand{\reportsubtitle}{Assignment 3: Design, Mathematical Methods, and Experimental Evaluation}
+\newcommand{\teammemberone}{Name: \underline{\hspace{1.5in}} \quad | \quad JHED ID: \underline{\hspace{1.25in}}}
+\newcommand{\teammembertwo}{Name: \underline{\hspace{1.5in}} \quad | \quad JHED ID: \underline{\hspace{1.25in}}}
+
+% ---------- Notation and reusable placeholders ----------
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\SO}{\mathrm{SO}(3)}
+\newcommand{\SE}{\mathrm{SE}(3)}
+\newcommand{\thv}{\bm{\theta}}
+\newcommand{\betav}{\bm{\beta}}
+\newcommand{\epsv}{\bm{\epsilon}}
+\newcommand{\alphav}{\bm{\alpha}}
+\newcommand{\Fhat}{\widehat{F}}
+
+
+\usepackage{longtable,placeins,tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\newcommand{\sk}[1]{[#1]_{\times}}
+\newcommand{\Fn}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\Med}{\operatorname{median}}
+\newcommand{\RMS}{\operatorname{RMS}}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\makeatletter
+\providecommand{\theHALG@line}{}
+\renewcommand{\theHALG@line}{\thealgorithm.\arabic{ALG@line}}
+\makeatother
+\input{tables/data.tex}
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+  \thispagestyle{empty}
+  \vspace*{1.1in}
+  {\large\bfseries\color{accent} JOHNS HOPKINS UNIVERSITY\par}
+  \vspace{0.13in}
+  {\normalsize\color{slate}\coursename\par}
+  \vspace{0.5in}
+  {\color{darkblue}\rule{\textwidth}{1.2pt}\par}
+  \vspace{0.22in}
+  {\Huge\bfseries\color{darkblue}\reporttitle\par}
+  \vspace{0.18in}
+  {\Large\color{slate}\reportsubtitle\par}
+  \vspace{0.25in}
+  {\color{darkblue}\rule{\textwidth}{0.6pt}\par}
+  \vspace{0.6in}
+  {\large\bfseries Team Members\par}
+  \vspace{0.13in}
+  \teammemberone\par
+  \teammembertwo\par
+  \vspace{0.38in}
+  {\large\bfseries Academic Integrity Declaration\par}
+  \vspace{0.1in}
+  ``I (we) have followed the rules in completing this assignment.''\par
+  \vspace{0.19in}
+  \begin{tabularx}{\linewidth}{@{}X X@{}}
+    \rule{0.92\linewidth}{0.35pt} & \rule{0.92\linewidth}{0.35pt}\\
+    \small Signature of student 1 & \small Signature of student 2
+  \end{tabularx}
+  \vfill
+  {\color{slate}November 16, 2026\par}
+\end{titlepage}
+
+\pagenumbering{roman}
+\setcounter{page}{1}
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+A tracked pointer is used to register a femur surface in physical reference-body coordinates to its computed tomography (CT) mesh. The design uses two asymmetric four-marker bodies, a 110 mm pointer-tip offset, and a tracker 1600 mm behind the nominal bone region. A simple normal-direction rule selects 33 of 46 surface patches, with four independent placements per patch. Patch-coordinate medians provide a coarse Arun alignment using singular value decomposition (SVD); exact, vectorized closest-point search and point-to-point iterative closest point (ICP) registration refine it with median-absolute-deviation (MAD) outlier rejection. A left-CT Jacobian model provides conditional registration covariance and per-vertex root-mean-square (RMS) target registration error (TRE) predictions. Four practice sessions across seeds 1, 2, 3 and a repeat of seed 1 achieved actual TRE RMS of 0.0700--0.1503 mm and maxima below 0.30 mm, with 32.17--35.68 s workflow wall time and 135.96 s simulated time per session. All true outliers were detected in those sessions, with zero to three normal samples additionally rejected. The final standalone notebook also executed successfully; its fresh headless fit achieved 0.071 mm actual TRE RMS, as printed by the original evaluation cell. All 97 offline tests passed. Same-seed observation differences, false rejections, and the limited calibration of the local covariance model are reported explicitly.
+
+\setcounter{tocdepth}{1}
+\tableofcontents
+\clearpage
+\hypersetup{pageanchor=true}
+\pagenumbering{arabic}
+
+\section{Problem, Goals, and Requirements}\label{sec:goals}
+The task is to locate a CT model of a femur relative to a rigid body attached to the physical bone. The camera observes a reference body and a pointer body; the pointer touches approximate surface regions. The contact locations themselves are not disclosed. Registration must therefore use measured tip positions and the CT surface, rather than pretend that patch identifiers specify exact point correspondences. The result is a proper rigid transformation from the reference body into CT coordinates. The simulator's true transformation remains hidden.\cite[pp.~4--8]{handout}\cite{starter}
+
+\begin{table}[!htbp]\centering
+\caption{Assignment-specific requirements and the implementation's selected settings.}\label{tab:requirements}
+\small\begin{tabularx}{\linewidth}{@{}p{1.3in}YY@{}}\toprule
+Item & Requirement or source assumption & Selected setting / verification\\\midrule
+Accuracy & TA starter: TRE at most 2 mm; handout: about 1 mm & Report actual vertex RMS and maximum; retain the source discrepancy.\\
+Runtime & 600 s wall clock for the program & Measured workflow times about 32--36 s; simulated time reported separately.\\
+Data & 1,568 CT vertices; 3,135 triangles; 46 patch boxes & Exact triangle search; 33 selected patches and 132 placement attempts.\\
+Robustness & Practice outlier probability 0.1; grader may differ & Recompute a MAD gate, rather than reject a fixed count.\\
+Tracking & Both bodies must be visible & Check nominal marker visibility; skip/log incomplete observations.\\
+Ergonomics & Reasonable pointer and reference geometry & Compact, spread marker clusters; 110 mm tip offset; physical clearance not simulated.\\
+Grading API & Headless \Fn{design_scene} and \Fn{run_registration} & No notebook globals, seed-specific logic, or truth-oracle calls.\\\bottomrule
+\end{tabularx}
+\end{table}
+
+The handout and starter also differ in the inverse registration convention and stated noise magnitudes. We use the explicit Reference-to-CT API convention and the TA README's noise parameters throughout. This resolves the implementation convention, while keeping the documented disagreements visible rather than changing the simulator.\cite{starter,handout}
+
+\section{Device Design and Measurement Setup}\label{sec:design}
+\subsection{Frames, camera, and exact design coordinates}
+Let $W$, $T$, $R$, $P$, and $C$ denote workspace, tracker, reference-body, pointer-body, and CT frames. A frame $F_{AB}$ maps coordinates from $B$ to $A$: $x_A=R_{AB}x_B+t_{AB}$. Frame composition and inversion follow the course convention.\cite[printed slides 21--22]{frames} The implemented scene is
+\begin{equation}\label{eq:design}
+F_{WT}=\begin{bmatrix}I&(0,0,-1600)^T\\0&1\end{bmatrix},
+\qquad p_{\rm tip}^{P}=(0,0,-110)^T\ \mathrm{mm}.
+\end{equation}
+The camera looks along its local $+z$ direction toward the workspace origin. Its orientation is not fitted by our code. At contact the pointer's $+z$ axis points away from the bone, with a simulated random tilt up to 0.1 rad. Both marker layouts and the pointer tip are manufactured exactly in this assignment's scenario; $p_{\rm tip}$ is a design input, not a pivot-calibration estimate.\cite[README \S3]{starter}
+
+\begin{table}[!htbp]\centering
+\caption{Implemented body-frame marker coordinates, in mm. These are the actual inputs to \Fn{design_scene}, not an illustrative layout.}\label{tab:markers}
+\begin{tabular}{@{}crrrcrrr@{}}\toprule
+&\multicolumn{3}{c}{Reference body $R$}&&\multicolumn{3}{c}{Pointer body $P$}\\
+Marker&$x$&$y$&$z$&&$x$&$y$&$z$\\\midrule
+$m_1$&$-42$&$-25$&12&&$-34$&$-22$&$-8$\\
+$m_2$&36&$-20$&18&&33&$-18$&2\\
+$m_3$&$-17$&34&28&&$-15$&27&16\\
+$m_4$&23&11&10&&16&13&$-10$\\\midrule
+Centroid&0&0&17&&0&0&0\\\bottomrule
+\end{tabular}
+\end{table}
+
+The reference marker envelope is $78\times59\times18$ mm; the pointer envelope is $67\times49\times26$ mm. Their minimum pairwise marker separations are 34.6 mm and 37.3 mm, respectively. Both centered coordinate matrices have rank three. Three noncollinear correspondences suffice for an ideal rigid pose; a fourth marker adds redundancy, and lateral spread provides rotational leverage. The asymmetric layouts avoid deliberately repeated geometric patterns, although marker association itself is handled by the supplied tracker.\cite[printed slides 3--4, 17]{rigid}
+
+The 110 mm axial offset keeps the cluster away from the contact while reducing the lever arm by 40 mm from the notebook's 150 mm example. Reference markers lie 10--28 mm above a conceptual local mounting plane. These are geometric design choices, not a verified mechanical housing or a claim of surgical clearance. The shaft, grip, marker occlusion by a hand, and mount stiffness would need physical testing.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{device_geometry.pdf}
+\caption{Exact reference and pointer marker layouts. Dots and labels correspond to \cref{tab:markers}; the red point is the designed tip. Connecting lines show marker geometry, not a fabricated housing. The dashed mounting plane and pointer centerline are schematic. Dimensions and axes are in mm.}\label{fig:geometry}
+\end{figure}
+
+\subsection{Visibility and sampling cost}
+The TA tracker accepts points whose tracker coordinates satisfy
+\begin{equation}\label{eq:frustum}
+1000\le z_T\le2200,\qquad |x_T|,|y_T|\le w(z_T),\qquad
+w(z)=500+\frac{500(z-1000)}{1200}\quad(\mathrm{mm}).
+\end{equation}
+This is the provided frustum's linear interpolation, applied after $p_T=F_{WT}^{-1}p_W$.\cite{starter}\cite[printed slides 51, 59]{localizers} At 1600 mm depth the nominal origin has equal 600 mm depth allowances in front and behind it. The nominal visibility cell transforms the reference markers using \Fn{nominal_reference_pose} and each pointer layout using \Fn{nominal_pointer_pose}; the submitted-notebook run reported a visible reference and zero invisible pointer poses among all 46 patches. This is a nominal check, not a guarantee against noisy or future missing observations.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{tracker_frustum.pdf}
+\caption{Side section of the specified square frustum. The same transverse bounds apply independently to $x_T$ and $y_T$. The point at 1600 mm denotes the nominal workspace/bone region, not a recovered physical bone pose.}\label{fig:frustum}
+\end{figure}
+
+One placement costs 1 s and one tracker read costs 0.03 s of simulated time. Thus our one-read-per-fresh-placement protocol costs
+\begin{equation}\label{eq:time}
+T_{\rm collect}=132(1+0.03)=135.96\ \mathrm{s}.
+\end{equation}
+These documented clock increments are independent of HTTP latency and ICP computation. Nominal visibility checks consume no simulated time.\cite[README \S3]{starter}
+\FloatBarrier
+
+\section{Mathematical Approach}\label{sec:math}
+\subsection{Measured tip positions and tracker noise}
+A tracker observation supplies $F_{TR,k}=F_{\rm ref,k}$ and $F_{TP,k}=F_{\rm ptr,k}$. The synchronized reference-frame tip is
+\begin{equation}\label{eq:tip}
+d_k=F_{TR,k}^{-1}F_{TP,k}p_{\rm tip}^{P}
+=R_{TR,k}^T\big(R_{TP,k}p_{\rm tip}^{P}+t_{TP,k}-t_{TR,k}\big).
+\end{equation}
+The estimated surface position is $x_k=F_{\rm reg}d_k$ in CT coordinates. Equation~\eqref{eq:tip} is frame composition from the lectures applied to the TA observation API.\cite[printed slides 21--22]{frames}\cite{starter} In the handout's pointer-placement expression the matching physical chain instead requires $F_{TR}^{*}(F_{\rm reg}^{*})^{-1}a_C$ under this convention; using $F_{\rm reg}$ in both directions would be inconsistent.
+
+The tracker internally obtains a body pose from known marker coordinates and observed points, using rigid registration of the type derived in \cref{sec:svd}. Our code consumes those measured frames rather than refitting a second pose from the same observation. Independent per-marker noise and spatial distortion remain even though the body geometry is exact.
+
+The TA README specifies common tracker jiggle with rotational scale 0.01 rad and translational scale 5 mm, independent per-marker noise of 0.1 mm, and systematic-error scale 0.03 mm. Its per-marker/systematic values are ten times the handout's 0.01/0.003 mm values.\cite[README \S3]{starter}\cite[p.~7]{handout} For a common left tracker disturbance $G$,
+\begin{equation}\label{eq:cancel}
+(GF_{TR})^{-1}(GF_{TP})=F_{TR}^{-1}F_{TP}.
+\end{equation}
+Thus the shared rigid jiggle cancels algebraically. Separate body-localization errors and spatially varying distortion do not generally cancel.
+
+For design intuition, a small pointer-local orientation error $\alpha$ and tracker-frame translation error $\epsilon$ produce
+\begin{equation}\label{eq:lever}
+\Delta p_T\simeq- R_{TP}\sk{p_{\rm tip}^{P}}\alpha+\epsilon,
+\qquad C_{p_T}\simeq L_p C_{\alpha,\epsilon}L_p^T,
+\quad L_p=[-R_{TP}\sk{p_{\rm tip}^{P}}\mid I].
+\end{equation}
+Here $\sk{a}b=a\times b$; this combines the lecture's small-angle lever-arm term and covariance propagation.\cite[printed slides 114, 124]{frames} The equation motivates a shorter tip offset and spread markers. It is not an estimated input covariance in our solver: the API does not supply body-pose covariances, so we do not invent them or use unjustified weights. Final uncertainty is estimated from the fitted surface residuals below.
+
+\subsection{Exact closest point on a triangle and mesh}\label{sec:closest}
+Let $a,b,c$ be triangle vertices and $p$ a query, all in CT. Set $u=b-a$, $v=c-a$, $w=p-a$. Minimizing squared distance to its plane gives the normal equations
+\begin{equation}\label{eq:triangle}
+\begin{bmatrix}u^Tu&u^Tv\\u^Tv&v^Tv\end{bmatrix}
+\begin{bmatrix}\lambda\\\nu\end{bmatrix}
+=\begin{bmatrix}u^Tw\\v^Tw\end{bmatrix},\qquad q=a+\lambda u+\nu v.
+\end{equation}
+This is a direct least-squares derivation for the closest-point TODO, using the course least-squares objective.\cite{ls,starter} Our equivalent cross-product evaluation avoids subtracting nearly equal determinant terms:
+\begin{equation}\label{eq:bary}
+N=u\times v,\qquad
+\lambda=\frac{w^T(v\times N)}{\|N\|^2},\qquad
+\nu=\frac{w^T(N\times u)}{\|N\|^2}.
+\end{equation}
+If $\lambda\ge0$, $\nu\ge0$, and $\lambda+\nu\le1$, the plane projection lies inside the triangle and is its closest point. Otherwise the closest point is on the boundary. For each segment from $s$ to $t$, compute
+\begin{equation}\label{eq:segment}
+\tau=\operatorname{clip}\!\left(\frac{(p-s)^T(t-s)}{\|t-s\|^2},0,1\right),\qquad
+q_{st}=s+\tau(t-s),
+\end{equation}
+and choose the least-distance candidate from all three edges. Endpoints arise automatically when $\tau=0$ or 1. Equations~\eqref{eq:bary}--\eqref{eq:segment} are our elementary geometric derivation, not a claimed verbatim slide formula.
+
+Degenerate triangles use segment candidates; a zero-length edge uses its endpoint. Numerically a face is accepted only when $\|N\|^2>(\epsilon_{\rm mach}\max_e\|e\|^2)^2$. Searching every triangle and choosing the minimum gives the exact closest surface point, which need not be a mesh vertex. Arrays are vectorized over all triangles, with batches of 32 queries to bound temporary memory. A Python loop over the three edges is constant-size; there is no Python loop over the 3,135 triangles. Equal minima keep the first triangle; normals at shared edges may therefore depend on the selected incident face.
+
+\subsection{Rigid point registration and coarse alignment}\label{sec:svd}
+For paired source $a_i$ and target $b_i$, rigid least squares solves
+\begin{equation}\label{eq:rigid}
+\min_{R\in\mathrm{SO}(3),t}\sum_i\|Ra_i+t-b_i\|^2.
+\end{equation}
+Differentiating with respect to $t$ yields $t=\bar b-R\bar a$. After centering, the rotation minimizes the same objective by maximizing $\operatorname{tr}(RH)$, where
+\begin{equation}\label{eq:svd}
+H=\sum_i(a_i-\bar a)(b_i-\bar b)^T=U\Sigma V^T,\qquad
+R=V\operatorname{diag}(1,1,\det(VU^T))U^T.
+\end{equation}
+This is Arun/SVD, with a determinant correction to enforce a proper rotation rather than a reflection. Centering and the SVD construction follow the course slides; the explicit determinant-correction expression is the standard constrained-SVD completion.\cite[printed slides 3--4, 17]{rigid} The code requires at least three finite, noncollinear pairs and a nondeficient cross-covariance. Noncollinear planar pairs are valid.
+
+For each observed patch $i$, take the coordinatewise median of its reference samples,
+\begin{equation}\label{eq:coarse}
+\tilde d_i=\big(\Med_k d_{kx},\Med_k d_{ky},\Med_k d_{kz}\big)^T,
+\qquad \tilde d_i\leftrightarrow p_{{\rm box},i},
+\end{equation}
+and fit these approximate pairs using \cref{eq:svd}. Each patch receives equal weight. Medians limit an isolated extreme contact, but with four contacts they can still be biased; they also depend on the chosen coordinate axes. Box centers approximate regions, not exact anatomical contacts. This initialization is an engineering application of rigid registration that puts ICP near the surface. It is not used as a final point-correspondence claim.\cite[README \S4; notebook Step 6]{starter}
+
+\subsection{Patch selection and robust ICP}\label{sec:icp_math}
+Let $n_i=R_{{\rm box},i}e_z$ be a patch's unit approximate normal. Scan the first 46 candidates in input order. Accept the first, then accept $i$ only if
+\begin{equation}\label{eq:plan}
+|n_i^Tn_{\rm previous}|<\cos(50^\circ),
+\end{equation}
+where ``previous'' means the last accepted patch. This retained heuristic comes from Ahmed's workflow.\cite{ahmed} It spreads successive normal directions and is simple to explain, but is not a global optimization of spatial coverage or covariance. In particular, every new patch is compared with one predecessor, not all selected patches. The parameter \Fn{n_patches} is a candidate limit; its default 46 yields 33 accepted patches. Four fresh contacts are collected from each.
+
+Given current $F_j$, ICP maps $x_{k,j}=F_jd_k$, finds its exact closest mesh point $q_{k,j}$, and computes $r_{k,j}=\|x_{k,j}-q_{k,j}\|$. At every match recompute
+\begin{align}\label{eq:mad}
+ m_j&=\Med_k r_{k,j},&
+ s_j&=\max\{1.4826\Med_k|r_{k,j}-m_j|,\ 0.01\ \mathrm{mm}\},\\
+ \mathcal I_j&=\{k:r_{k,j}\le m_j+3s_j\}.\nonumber
+\end{align}
+The median absolute deviation is a robust measure of residual spread. The multiplier $1.4826\simeq1/\Phi^{-1}(0.75)$ is the scalar Gaussian consistency factor; applying it to nonnegative surface distances is an engineering gate, not a claim that those distances are normally distributed. The floor prevents the threshold collapsing near exact synthetic fits. No assumed outlier count or true labels are used. Rejected samples can re-enter on later iterations.
+
+The next estimate is the absolute Reference-to-CT frame
+\begin{equation}\label{eq:update}
+F_{j+1}=\arg\min_{R,t}\sum_{k\in\mathcal I_j}\|Rd_k+t-q_{k,j}\|^2,
+\end{equation}
+computed with Arun/SVD on the original $d_k$. It is not multiplied onto $F_j$ a second time. This is the point-to-point ICP requested by the TA, with rejection implemented in student code.\cite[README \S4, notebook Step 6]{starter}\cite{rigid}
+
+After the update, rematch all samples and recompute the mask. Stop only when the mask is unchanged, the inlier RMS changes by at most $10^{-4}$ mm, and the RMS physical movement of all transformed samples is at most $10^{-3}$ mm; otherwise allow at most 100 updates. Fewer than three inliers or rank-deficient fitted pairs raise an explicit geometry error. Reaching the cap returns \Fn{converged=False}; low residual alone does not certify a correct registration.
+
+\subsection{Left-CT registration covariance}\label{sec:covariance}
+The remaining local error is represented by a small left perturbation
+\begin{equation}\label{eq:left}
+F_{\rm true}\simeq\operatorname{Exp}(\delta)\widehat F_{\rm reg},\qquad
+\delta=[\alpha^T,\epsilon^T]^T,
+\end{equation}
+where $\alpha$ is in radians and $\epsilon$ in mm, both expressed in CT. For a transformed sample $x_k$, first-order point displacement is
+\begin{equation}\label{eq:pointjac}
+\Delta x_k\simeq\alpha\times x_k+\epsilon
+=G_k\delta,\qquad G_k=[-\sk{x_k}\mid I].
+\end{equation}
+This is the lecture's left-pose point Jacobian.\cite[printed slides 36--38]{rigid} Let $q_k$ be the closest point and $n_k$ its incident triangle's unit normal. Projecting \cref{eq:pointjac} onto the normal gives our local surface model:
+\begin{equation}\label{eq:normaljac}
+e_k=n_k^T(x_k-q_k),\qquad
+J_k=n_k^TG_k=[(x_k\times n_k)^T\mid n_k^T].
+\end{equation}
+For $M>6$ final inliers, stack $J_k$ into $J$ and assume independent, equal-variance, zero-mean signed normal errors with fixed local matches. The least-squares perturbation response is $\Delta\delta=(J^TJ)^{-1}J^Te$ up to the residual-sign convention, so covariance propagation gives
+\begin{equation}\label{eq:cov}
+\widehat\sigma^2=\frac{\sum_{k\in\mathcal I}e_k^2}{M-6},\qquad
+C_{\rm reg}\simeq\widehat\sigma^2(J^TJ)^{-1}.
+\end{equation}
+With an additional Gaussian approximation, the remaining local error is summarized as $\delta\sim\mathcal N(0,C_{\rm reg})$, not as a calibrated distribution for the finite correction. The covariance formula follows from linear least squares and $C_{Ay}=AC_yA^T$.\cite{ls}\cite[printed slide 124]{frames} This surface projection is our derived adaptation. ICP itself minimizes point-to-point distances, whereas \cref{eq:cov} models normal residual sensitivity; the objective mismatch is a limitation, not an unmentioned point-to-plane ICP refinement.
+
+To assess geometry without mixing raw rotational and translational units, center at $c=M^{-1}\sum x_k$ and scale by $L=\sqrt{M^{-1}\sum\|x_k-c\|^2}$. Define
+\begin{equation}\label{eq:scaled}
+A_k=[(((x_k-c)/L)\times n_k)^T\mid n_k^T],\quad
+\beta=\begin{bmatrix}L\alpha\\\epsilon-\sk{c}\alpha\end{bmatrix},\quad
+\delta=B\beta,\quad
+B=\begin{bmatrix}I/L&0\\\sk{c}/L&I\end{bmatrix}.
+\end{equation}
+Then $J_k\delta=A_k\beta$. For $A=U_A\Sigma_A V_A^T$, compute
+\begin{equation}\label{eq:svdcov}
+C_\beta=\widehat\sigma^2V_A\operatorname{diag}(s_i^{-2})V_A^T,\qquad
+C_{\rm reg}=BC_\beta B^T.
+\end{equation}
+This SVD implementation avoids an explicit inverse. It requires rank six and scaled condition number $s_{\max}/s_{\min}\le10^8$, and checks finiteness, unit normals, symmetry and positive semidefiniteness. A pseudoinverse is not used to assign zero uncertainty to an unobservable direction. Scaling and the condition threshold are numerical engineering choices; covariance transformation is the course propagation rule.\cite[printed slide 124]{frames}
+
+The provided \Fn{IcpResult} does not contain the original $d_k$. Our ICP therefore attaches a private copy of the final $x_k$ without changing public dataclass fields or function signatures. The covariance routine uses these exact transformed points. For an external original-format result without the copy, it warns and uses $x_k\simeq q_k$ and squared unsigned distances as a noise-scale proxy. That compatibility branch is approximate and is labeled in diagnostics; the normal headless pipeline does not use it.
+
+\subsection{Correction mean versus remaining error}
+The API also requests a six-vector relative to $F_0$. We report
+\begin{equation}\label{eq:mean}
+\mu=\operatorname{Log}_{\mathrm{SE}(3)}(\widehat F_{\rm reg}F_0^{-1}).
+\end{equation}
+This is the estimated correction from the server's rough guess, not a measurement of true bias. If the correction has rotation vector $a$ and translation $t_\Delta$, the implementation computes
+\begin{align}\label{eq:log}
+\mu&=[a^T,\rho^T]^T,\quad \rho=V(a)^{-1}t_\Delta,\\
+V(a)&=I+\frac{1-\cos\theta}{\theta^2}\sk{a}
+       +\frac{\theta-\sin\theta}{\theta^3}\sk{a}^2,\qquad\theta=\|a\|.\nonumber
+\end{align}
+At small $\theta$, the two coefficients use the series $1/2-\theta^2/24+\theta^4/720$ and $1/6-\theta^2/120+\theta^4/5040$. These follow by matching the power series of the rigid matrix exponential; they are finite-pose bookkeeping adapted to the starter's exponential notation, not a verbatim lecture recipe. The translation tangent $\rho$ generally differs from $t_\Delta$. Covariance in \cref{eq:cov} describes small remaining errors near the final fit, not the full finite correction-log distribution relative to $F_0$.\cite[notebook Step 7]{starter}
+
+\subsection{Predicted and actual TRE}\label{sec:tre}
+For a CT target vertex $c_j$, the left-error Jacobian is $G_j=[-\sk{c_j}\mid I]$. Propagate the pose covariance and take the predicted RMS displacement:
+\begin{equation}\label{eq:tre}
+C_j=G_jC_{\rm reg}G_j^T,\qquad
+\rho_j=\sqrt{\operatorname{tr}(C_j)},\qquad
+\mathrm{TRE}_{\rm pred,RMS}=\sqrt{\frac1{N_v}\sum_{j=1}^{N_v}\rho_j^2}.
+\end{equation}
+The trace is the expected squared length for a zero-mean vector. This combines the same left-error Jacobian with course covariance propagation.\cite[printed slides 36--38]{rigid}\cite[printed slide 124]{frames} Vertices already use CT coordinates and are not transformed by $\widehat F_{\rm reg}$ again. The returned mean/max/p90 summarize the $\rho_j$ values, not the mean/max/p90 of a realized random error magnitude. In particular, predicted maximum is not a confidence bound. We do not add $\mu$ as if it were residual bias.
+
+For interpretation, an ideal reference target corresponding to CT vertex $c_j$ is $d_j^*=F_{\rm true}^{-1}c_j$. Its target error is $\|\widehat F_{\rm reg}d_j^*-c_j\|$. Only the practice server can score the hidden truth; it returns actual vertex RMS/mean/std/max/p90, not $F_{\rm true}$ or the secret contact coordinates.\cite[pp.~7--8]{handout}\cite{starter} The handout calls sample fitting error FRE (fiducial registration error). Here the fitted pairs are surface matches, so we report the analogous quantity as surface residuals: distances from measured tips to their nearest mesh points. Small surface residuals, predicted RMS, and actual TRE are consequently not interchangeable.
+
+\section{Algorithmic Approach and Program Flow}\label{sec:algorithm}
+\subsection{Interfaces and data ownership}
+The public student functions and their data contracts are summarized in \cref{tab:api}. The functions execute without notebook variables. Geometry is immutable input; each sample's original placement index survives missing observations and rejection. The provided report class is used unchanged.\cite{implementation,starter}
+
+\begin{table}[!htbp]\centering\small
+\caption{Major student entry points and data passed between stages.}\label{tab:api}
+\begin{tabularx}{\linewidth}{@{}p{2.05in}YY@{}}\toprule
+Function & Input & Output\\\midrule
+\Fn{design_scene} & No arguments & \Fn{SceneDesign}: tracker frame, marker lists, tip.\\
+\Fn{closest_point_on_triangle} & Four \Fn{vct3} positions & Exact closest \Fn{vct3}.\\
+\Fn{closest_points_on_mesh} & CT queries $(K,3)$, mesh & CT matches $(K,3)$, triangle IDs $(K,)$, distances $(K,)$.\\
+\Fn{plan_patches} & Boxes, candidate limit, repeats & Repeated integer patch IDs.\\
+\Fn{collect_samples} & Session, plan & \Fn{SampleSet}: handles, IDs, reference tips, collection time.\\
+\Fn{register_points} & Paired lists of \Fn{vct3} & Proper source-to-target \Fn{Frame}.\\
+\Fn{coarse_registration} & Patch groups $(n_i,3)$, boxes & Reference-to-CT coarse frame.\\
+\Fn{icp} & Reference tips $(K,3)$, mesh, coarse frame & \Fn{IcpResult}: frame, all residuals/matches/normals, mask, history, status.\\
+\Fn{registration_covariance} & Final ICP result, $F_0$ & $\mu\in\mathbb R^6$, $C_{\rm reg}\in\mathbb R^{6\times6}$.\\
+\Fn{predicted_tre} & CT mesh, frame, covariance & RMS plus mean/max/p90 of vertex RMS predictions.\\
+\Fn{run_registration} & Session, mesh, boxes & Complete \Fn{RegistrationReport}.\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\Cref{fig:workflow,fig:icpflow} show the control flow, including loops, failure handling and the practice-only branch. The main workflow calls a private logged collector shared with public \Fn{collect_samples}; it does not depend on reconstructing attempts from a compact valid-only array. The shared array-based \Fn{_rigid_fit} performs the same SVD solve used by public \Fn{register_points}, coarse alignment and ICP. $F_0$ is retained for correction bookkeeping; the actual ICP initializer is the patch-based coarse frame.
+
+\begin{figure}[p]\centering
+\begin{tikzpicture}[>=Latex,font=\fontsize{8.5}{10}\selectfont,
+ box/.style={draw=darkblue,rounded corners=2pt,fill=pale,text width=7.5cm,align=center,minimum height=.85cm},
+ decision/.style={draw=darkblue,diamond,aspect=2.4,fill=white,align=center,text width=2.1cm,inner sep=1pt},
+ side/.style={draw=slate,rounded corners=2pt,fill=white,text width=2.3cm,align=center,minimum height=1.0cm},
+ arrow/.style={->,draw=darkblue},practice/.style={box,draw=accent,dashed,fill=white}]
+\node[box] (caller) at (0.00,0.00) {Caller: \Fn{design_scene()} $\to$ \Fn{SceneDesign}\\Create/provide \Fn{Session}; load CT mesh and 46 boxes};
+\node[box] (entry) at (0.00,-1.15) {\Fn{run_registration(session, mesh, boxes)}\\Read $F_0$; \Fn{plan_patches}: 33 patches $\times$ 4 contacts};
+\node[box] (sample) at (0.00,-2.45) {Logged collector shared with \Fn{collect_samples}\\\Fn{place_pointer(pid)} $\to$ handle\\\Fn{sample_marker_bodies()}};
+\node[decision] (visible) at (0.00,-4.15) {Both measured bodies present?};
+\node[side] (missing) at (-5.50,-4.15) {Log original index; missing-body reason; no $d_k$};
+\node[box] (valid) at (0.00,-5.90) {Compute $d_k=F_{\rm ref}^{-1}F_{\rm ptr}p_{\rm tip}$\\Append reference tip, patch ID, handle and original index};
+\node[decision] (more) at (0.00,-7.55) {More planned placements?};
+\node[box] (coarse) at (0.00,-9.10) {Group valid tips by patch $\to$ \Fn{coarse_registration}\\Coordinate medians + approximate CT box centers $\to F_{\rm coarse}$};
+\node[box] (icp) at (0.00,-10.45) {\Fn{icp(d, mesh, F_coarse)} (\cref{fig:icpflow})\\$\widehat F$, all matches/residuals, mask, exact transformed CT points};
+\node[box] (cov) at (0.00,-11.85) {\Fn{registration_covariance(result, F0)}\\Left-CT $\mu,C_{\rm reg}$; require \mbox{$M>6$}\\full rank and valid condition};
+\node[side] (fzero) at (-5.50,-11.85) {$F_0$ only for\\$\mu=\operatorname{Log}(\widehat F F_0^{-1})$};
+\node[side] (error) at (5.50,-11.85) {If invalid geometry / arrays:\\raise explicit error};
+\node[box] (tre) at (0.00,-13.20) {\Fn{predicted_tre(mesh, F_reg, C_reg)}\\CT vertex Jacobians $\to$ per-vertex RMS predictions};
+\node[box] (report) at (0.00,-14.55) {Map valid-array decisions to original attempt indices\\\Fn{residual_statistics} + patch counts + both clocks\\Return unchanged \Fn{RegistrationReport}; graded path ends};
+\node[practice] (truth) at (0.00,-16.25) {Outside estimator, practice sessions only:\\save report $\to$ \Fn{evaluate_tre} / \Fn{true_outliers}\\Compare scores; close session. No feedback to the estimator.};
+\draw[arrow] (caller)--(entry);\draw[arrow] (entry)--(sample);\draw[arrow] (sample.south)--(visible.north);
+\draw[arrow] (visible)--node[right]{yes}(valid);\draw[arrow] (visible.west)--node[above]{no}(missing.east);
+\draw[arrow] (valid.south)--(more.north);\draw[arrow] (missing.south)--(-5.50,-7.55)--(more.west);
+\draw[arrow] (more.east)--node[above]{yes}(4.90,-7.55)--(4.90,-2.45)--(sample.east);
+\draw[arrow] (more)--node[right]{no}(coarse);\draw[arrow] (coarse)--(icp);\draw[arrow] (icp)--(cov);
+\draw[arrow] (entry.west)--(-7.05,-1.15)--(-7.05,-11.85)--(fzero.west);\draw[arrow] (fzero)--(cov);
+\draw[arrow] (cov)--(tre);\draw[arrow] (cov)--(error);
+\draw[arrow] (tre)--(report);\draw[->,draw=accent,dashed] (report)--(truth);
+\end{tikzpicture}
+\caption{Implemented end-to-end workflow and data ownership. The left $F_0$ branch affects correction reporting, not coarse initialization. Missing observations remain in the attempt log. The dashed practice branch is outside the graded function and never supplies hidden truth to estimation.}\label{fig:workflow}
+\end{figure}
+
+\begin{figure}[p]\centering
+\begin{tikzpicture}[>=Latex,font=\small,
+ box/.style={draw=darkblue,rounded corners=2pt,fill=pale,text width=7.5cm,align=center,minimum height=1.05cm},
+ decision/.style={draw=darkblue,diamond,aspect=2.5,text width=2.2cm,align=center,inner sep=1pt},
+ resultbox/.style={draw=accent,rounded corners=2pt,fill=white,text width=3.15cm,align=center,minimum height=1.15cm},arrow/.style={->,draw=darkblue}]
+\node[box] (start) at (0,0) {Inputs: original $d_k$, mesh, $F_{\rm init}$\\Validate options; transform, match and compute initial MAD mask};
+\node[box] (fit) at (0,-1.75) {For the current accepted set $\mathcal I_j$:\\\Fn{_rigid_fit}$(d_k,q_{k,j})\to F_{j+1}$\\Require at least three noncollinear accepted pairs};
+\node[box] (update) at (0,-3.60) {Apply absolute $F_{j+1}$ to all original tips\\Measure RMS physical movement; exact closest-point rematch};
+\node[box] (mask) at (0,-5.25) {Recompute all residuals and MAD mask $\mathcal I_{j+1}$\\Store post-update inlier RMS in history};
+\node[decision] (stable) at (0,-7.05) {Same mask, small RMS change, small movement?};
+\node[resultbox] (yes) at (7.0,-7.05) {Return final fields\\\Fn{converged=True}};
+\node[decision] (cap) at (0,-9.40) {100 updates reached?};
+\node[resultbox] (capped) at (7.0,-9.40) {Return final fields\\\Fn{converged=False}};
+\node[resultbox] (failure) at (7.0,-1.75) {Insufficient / degenerate pairs:\\explicit error};
+\draw[arrow] (start)--(fit);\draw[arrow] (fit)--(update);\draw[arrow] (update)--(mask);\draw[arrow] (mask)--(stable);
+\draw[arrow] (stable)--node[above]{yes}(yes);\draw[arrow] (stable)--node[right]{no}(cap);
+\draw[arrow] (cap)--node[above]{yes}(capped);\draw[arrow] (cap.west)--node[above]{no}(-4.65,-9.40)--(-4.65,-1.75)--(fit.west);
+\draw[arrow] (fit.east)--(failure.west);
+\node[text width=12.8cm,align=left,font=\small] at (1.0,-11.50) {Final fields are recomputed matches, unsigned Euclidean residuals, unit face normals and the mask for the returned pose. A private copy of transformed CT tips supplies the covariance routine without changing the public \Fn{IcpResult} fields.};
+\end{tikzpicture}
+\caption{Point-to-point ICP update loop. The no-cap branch reuses the last rematch and returns to the SVD fit. Rejected points are reconsidered at every match. Invalid geometry fails explicitly; a capped fit is not mislabeled converged.}\label{fig:icpflow}
+\end{figure}
+\FloatBarrier
+
+\subsection{Concise pseudocode}
+The following routines summarize implemented operations rather than reproduce source lines. Symbols refer to \cref{sec:math}; the loader, session transport and report serialization are supplied by the TA. \Fn{design_scene} simply returns the exact coordinates in \cref{eq:design,tab:markers} and the two marker lists.
+
+\begin{algorithm}[!htbp]
+\caption{Exact triangle and vectorized mesh search}\label{alg:closest}
+\begin{algorithmic}[1]
+\Require CT query $p$, triangle $(a,b,c)$; or query array $P$ and mesh
+\State \textbf{Triangle:} evaluate plane coordinates by \cref{eq:bary} if area is nondegenerate.
+\If{projection is inside the face} \State \Return its plane projection.
+\Else \State Project onto all three clamped segments by \cref{eq:segment}; zero edges use endpoints.
+\State \Return the candidate with minimum squared distance.
+\EndIf
+\State \textbf{Mesh:} cache triangle geometry within this call; allocate output arrays.
+\For{each batch of at most 32 queries}
+\State Broadcast the triangle/edge calculations across all triangles.
+\State Reduce to the least-distance triangle per query; preserve first-index ties.
+\EndFor
+\State \Return closest CT positions, triangle IDs and square-root distances.
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[!htbp]
+\caption{Patch planning and synchronized sample collection}\label{alg:samples}
+\begin{algorithmic}[1]
+\Require Boxes, candidate limit, repeats; Session and plan
+\State \textbf{Plan:} start empty; scan candidates in input order.
+\State Accept first normal; accept later normals only by \cref{eq:plan}; append four copies of each accepted ID.
+\State \textbf{Collect:} save initial simulated clock; initialize samples and all-attempt log.
+\For{each planned ID}
+\State Place pointer once; read both bodies once; preserve placement handle and index.
+\If{either body is absent}
+\State Log absent body/bodies and original index; continue without a reference tip.
+\Else
+\State Compute $d_k$ by \cref{eq:tip}; append it with patch ID and handle; log pending status.
+\EndIf
+\EndFor
+\State \Return synchronized valid \Fn{SampleSet} and elapsed collection time; shared private helper also returns all-attempt log.
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[!htbp]
+\caption{Paired rigid fit and patch-based initialization}\label{alg:rigid}
+\begin{algorithmic}[1]
+\Require Paired points $a_i,b_i$; or reference-tip groups and CT boxes
+\State \textbf{Rigid fit:} require equal shapes, finite coordinates and noncollinear geometry.
+\State Center both sets; form $H$; use SVD and determinant correction in \cref{eq:svd}.
+\State Set $t=\bar b-R\bar a$; \Return proper source-to-target frame.
+\State \textbf{Coarse alignment:} validate patch IDs and skip empty groups.
+\State Compute each group's coordinate medians; pair with that box's CT center.
+\State \Return equal-weight rigid fit of these approximate representative pairs.
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[!htbp]
+\caption{Point-to-point ICP with re-entering MAD rejection}\label{alg:icp}
+\begin{algorithmic}[1]
+\Require Original reference tips $d$, mesh, coarse frame, iteration/tolerance options
+\State Transform and match all tips; compute initial mask by \cref{eq:mad}.
+\For{at most 100 updates}
+\State Fit original accepted $d_k$ to current $q_k$ by Arun/SVD.
+\State Transform every original sample with the new absolute frame; compute RMS movement.
+\State Rematch all tips; recompute residuals, mask and accepted RMS; append history.
+\If{unchanged mask and RMS change $\le10^{-4}$ mm and movement $\le10^{-3}$ mm}
+\State Mark converged and break.
+\EndIf
+\EndFor
+\State \Return pose, final matches/residuals/normals/mask, history and status; attach exact transformed CT points privately.
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[!htbp]
+\caption{Covariance and per-vertex RMS TRE prediction}\label{alg:cov}
+\begin{algorithmic}[1]
+\Require ICP result, initial $F_0$, CT mesh
+\State Extract final inliers, unit normals and exact transformed tips; require $M>6$.
+\State Compute signed normal errors; center/scale and build $A$ by \cref{eq:scaled}.
+\State SVD; reject deficient rank or condition $>10^8$; compute \cref{eq:svdcov}.
+\State Check symmetry/PSD; compute finite correction $\mu$ by \cref{eq:mean,eq:log}.
+\State For each already-CT vertex, compute $G_j$, $C_j$ and $\rho_j$ by \cref{eq:tre}.
+\State \Return $\mu,C_{\rm reg}$ and RMS/mean/max/p90 of the vertex RMS values.
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[!htbp]
+\caption{Headless report assembly and separate practice validation}\label{alg:workflow}
+\begin{algorithmic}[1]
+\Require Session, mesh, boxes; no notebook state
+\State Validate options; read $F_0$; plan and collect samples with all-attempt log.
+\State Group valid tips by patch; coarse fit; ICP; covariance; predicted TRE.
+\State Map each valid ICP decision back through its original placement index.
+\State Label reasons as used, MAD rejection or specific missing body; summarize patch counts.
+\State Summarize inlier residuals, session total clock and workflow wall time; \Return report.
+\Statex \textbf{Outside estimator:} freeze/save report; query truth only in practice; compare scores and close session.
+\end{algorithmic}
+\end{algorithm}
+\FloatBarrier
+
+\section{Verification and Achieved Performance}\label{sec:results}
+\subsection{Evidence groups and reproducibility}
+Results are kept in three distinct groups. First, deterministic offline tests check geometry, frame algebra, rejection and numerical behavior. Second, a sequential practice batch uses fresh sessions with seeds 1, 2, 3 and 1 again. Third, the final standalone notebook is run in an isolated package environment; its stepwise and headless cells open separate fresh seed-1 sessions. No results are combined as though they came from one acquisition. All figures and numerical tables are generated from the saved JSON artifacts.\cite{implementation}
+
+The final code ZIP's notebook output matches the standalone-check rows below. The four-seed batch is supplementary evidence with separately labeled run IDs. The current original development notebook need not preserve the same execution outputs; the source cells match the submitted executed copy. The original optional pytest cell was skipped only in the test-free ZIP check, as stated in the ZIP README; all offline tests ran in the full development checkout. No notebook code or teaching text was rewritten for reporting.
+
+\subsection{Offline component tests and exact-search benchmark}
+The final full suite passed \textbf{97/97 tests}, with no failures or skips, in 42.73 s. \Cref{tab:tests} explains how the tests exercise each component; passing numerical tests is distinct from measuring actual practice TRE.
+
+\begin{table}[!htbp]\centering\small
+\caption{Offline verification scope. Counts include parameterized cases.}\label{tab:tests}
+\begin{tabularx}{\linewidth}{@{}p{1.35in}rY@{}}\toprule
+Test group & Cases & Data and checked behavior\\\midrule
+TA tests / completed TODOs & 9 & Face/edge/vertex queries, brute-force search, known rigid transform, ICP recovery/outliers, report round trip, synthetic visibility, Gaussian covariance check.\\
+Scene design & 2 & Exact coordinates, type/serialization invariants, proper tracker frame, marker rank/spread; synthetic workspace visibility.\\
+Closest point & 13 & Boundary ties, degenerate triangles, empty queries and exact real-mesh search.\\
+Sampling & 17 & Agreement with adopted patch rule; fresh placement/read pairs, frame chain, missing bodies, original indices and elapsed time.\\
+Registration & 24 & Known transforms, patch initialization, rank/input failures, ICP final fields, near-zero residuals and outlier rates 0/10/25\%.\\
+Uncertainty / workflow & 28 & Finite-difference Jacobians, exact correction log, direct covariance formula, rank/PSD/conditioning, frame-origin invariance and headless mock integration.\\
+Practice-score bookkeeping & 4 & Synthetic truth sets, nonconsecutive original indices, missed observations, false positives/negatives and undefined ratios.\\\midrule
+Total & 97 & Full suite passed; synthetic checks are not live accuracy measurements.\\\bottomrule
+\end{tabularx}
+\end{table}
+
+For the fixed-Jacobian covariance check, 400 trials use 100 points and scalar Gaussian residual noise with standard deviation 0.02 mm. The test computes the perturbation estimate and residual-based covariance, then compares the squared Mahalanobis distance $D^2=\widehat\delta^TC^{-1}\widehat\delta$. Under this fixed linear model with estimated variance, the reference distribution is $6F_{6,94}$, tending to $\chi^2_6$ as residual degrees of freedom grow. The measured mean is 6.0842 versus the finite-sample expectation 6.1304, and empirical 95\% coverage is 0.953. The lecture discusses Mahalanobis distance; the finite-sample $F$ correction is a statistical derivation for this test, not evidence that full nonlinear ICP is calibrated.\cite[printed slide 125]{frames}
+
+A real-mesh benchmark uses 200 seed-0 queries uniformly drawn from $[-60,60]^3$ mm, with triangle geometry preloaded. Our vectorized implementation's median over five repetitions is 0.145901 s (range 0.142219--0.150320 s). A fixed saved per-triangle comparison implementation takes 13.120711 s in one repetition, about 89.9 times slower on this workload. Maximum closest-point difference is $2.84\times10^{-14}$ mm and maximum distance difference $7.11\times10^{-15}$ mm. Of 200 triangle IDs, 26 differ only at verified shared edge/vertex ties. Thus the speedup preserves exact geometric answers. This comparison is a machine-specific geometry benchmark, not a live ICP or TRE result.\cite{implementation}
+
+\subsection{Selected patches and spatial distribution}
+The implemented candidate scan selects
+\begin{quote}\small
+0, 1, 3, 5, 7, 8, 10, 11, 12, 13, 14, 15, 16, 18, 21, 22, 23, 26, 28, 29, 30, 32, 34, 35, 37, 38, 39, 40, 41, 42, 43, 44, 45.
+\end{quote}
+\Cref{fig:patches} shows their CT geometry. The distribution spans the supplied femur model, but the rule itself does not guarantee global separation. Per-patch attempted/used/rejected counts for the final submitted headless fit appear in \cref{tab:patchcounts}; every selected patch has four attempts.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[height=3.5in,width=.90\linewidth,keepaspectratio]{patch_coverage.pdf}
+\caption{CT mesh, all 46 supplied box centers and the 33 selected patches. A subset of normals and patch IDs is drawn for readability. Patch centers are approximate regions, not hidden selected contact coordinates.}\label{fig:patches}
+\end{figure}
+
+\subsection{Multi-seed actual TRE, predictions, residuals and runtime}
+Each of the four batch sessions collected 132 valid observations, with no missing tracker bodies, and used 135.96 simulated seconds. Default ICP settings were 100 updates, $10^{-4}$ mm RMS tolerance and MAD rejection. All fits converged. Each covariance was rank six with positive eigenvalues; scaled condition numbers were 3.29--3.74. Actual scores cover all 1,568 target vertices.
+
+\begin{table}[!htbp]\centering\small
+\caption{Four fresh practice sessions. All distance columns are mm; workflow wall time includes collection/network and fitting. Run 4 repeats seed 1.}\label{tab:practice}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Run/seed & Actual RMS & Max & P90 & Pred. RMS & Surface RMS & Wall s\\\midrule
+\ReportPracticeRows
+\bottomrule\end{tabular}
+\end{table}
+
+All four RMS values and all vertex maxima pass 2 mm; observed maxima also remain below the handout's approximately 1 mm scale. Wall times are far below 600 s. Including session creation, scoring and cleanup, each validation took 33.18--36.97 s; these extra operations are not part of \Fn{run_registration}'s reported wall time. Both clocks are therefore explicit and are not compared interchangeably.
+
+\begin{table}[!htbp]\centering\small
+\caption{Outlier detection on the observed population, using original placement indices. TP = rejected true outlier, FP = rejected normal sample, FN = retained true outlier.}\label{tab:outliers}
+\begin{tabular}{@{}lrrrrrrr@{}}\toprule
+Run/seed & Used & TP & FP & FN & Precision & Recall & ICP updates\\\midrule
+\ReportOutlierRows
+\bottomrule\end{tabular}
+\end{table}
+
+All true outliers were rejected in these runs, but seeds 2 and 3 also lost three and two normal samples. The mask is therefore not described as perfect. Missing observations, had they occurred, would be counted separately from ICP flags. Each session was closed after scoring.
+
+After freezing the final report, we also scored the initial and reconstructed coarse frames. Initial actual RMS values were 20.551, 14.741, 19.070 and 20.551 mm; coarse values were 1.268, 2.169, 1.620 and 1.253 mm, before the final values in \cref{tab:practice}. This independent diagnostic supports using coarse alignment rather than starting ordinary ICP directly from the rough server guess. The scores were never inputs to a pose choice or a threshold. The large corrections relative to $F_0$ do not imply a failed final registration, but the handout's stated initial perturbation scale cannot be fully reconciled from scalar TRE summaries alone.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{practice_performance.pdf}
+\caption{Practice batch comparisons. (a) Actual and predicted RMS are different quantities; the prediction is not an upper error bound. (b) Independent server scores for the initial guess, patch coarse alignment and final ICP. The vertical axis in (b) is logarithmic.}\label{fig:performance}
+\end{figure}
+
+\subsection{Final submitted notebook and headless report}\label{sec:submitted}
+The final package includes necessary course modules in their official relative layout. Verification used a separate temporary Python environment without the development checkout's course-path configuration. Module-origin checks confirmed that student code, \Fn{data_types}, the tracker, and \Fn{uncertainty_networks} loaded from the standalone package. All ten non-test code cells completed. The unchanged optional pytest cell requires the full checkout's excluded tests and is documented as a skip in the code-only package.
+
+\begin{table}[!htbp]\centering\small
+\caption{Two separate fresh seed-1 sessions in the submitted notebook. Dashes mean not preserved numerically by the original cell, not zero. The headless actual RMS is retained at its printed three-decimal precision.}\label{tab:notebook}
+\begin{tabular}{@{}lrr@{}}\toprule
+Metric & Stepwise path (Steps 5--8) & Fresh headless final cell\\\midrule
+Valid / used samples & 132 / 114 & 132 / 112\\
+ICP updates; converged & 38; yes & 38; yes\\
+Actual TRE RMS (mm) & 0.070219 & 0.071 (rounded)\\
+Actual maximum (mm) & 0.106577 & ---\\
+Actual p90 (mm) & 0.094701 & ---\\
+Predicted RMS (mm) & 0.088476 & 0.079516\\
+Surface RMS (mm) & 0.165 (printed history) & 0.146305\\
+Workflow wall time (s) & --- & 34.485\\
+Simulated collection (s) & 135.96 & 135.96\\\bottomrule
+\end{tabular}
+\end{table}
+
+The stepwise path's practice labels confirm 18 correctly rejected outliers, no false alarms and no missed outliers. The headless final cell only requests actual TRE, not true outlier labels; its 20 MAD rejections are estimator decisions and are not relabeled as 20 true outliers. Its inlier residual statistics are mean 0.115912 mm, standard deviation 0.089272 mm, maximum 0.410894 mm, and p90 0.250450 mm. The all-sample final MAD threshold is 0.429586 mm.
+
+The final headless Reference-to-CT transformation is
+\begin{equation}\label{eq:finalframe}
+\widehat F_{\rm reg}=\begin{bmatrix}\ReportFrameMatrix\end{bmatrix},
+\end{equation}
+with translation in mm. The saved correction vector is
+\begin{equation}\label{eq:finalmean}
+\mu=\begin{bmatrix}\ReportCorrectionVector\end{bmatrix}^{T},
+\end{equation}
+where its first three entries are rad and last three translation-tangent entries are mm. The finite log prevents the sizable initial rotation correction being represented as a small-angle translation approximation.
+
+For this fit, $M=112$, residual degrees of freedom are 106, $\widehat\sigma^2=0.0226104$ mm$^2$, and the scaled Jacobian condition number is 3.788. Marginal pose standard deviations are $(0.855,0.778,1.921)$ mrad and $(0.02728,0.02961,0.02611)$ mm. These are local-model quantities, not certified physical pose-error bounds. The complete covariance is given in \cref{sec:appendcov}.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.95\linewidth]{residuals.pdf}
+\caption{Final submitted headless fit: all original-index residuals and the 112 accepted-tip residuals. The left axis is logarithmic. Red crosses are the estimator's 20 MAD flags; truth labels were not queried for this session.}\label{fig:residuals}
+\end{figure}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.95\linewidth]{icp_convergence.pdf}
+\caption{Deterministic offline replay of the saved headless reference tips. The replay reproduces the reported frame, final residuals and mask, including all 38 updates, with zero maximum elementwise frame difference. It is a reconstruction of the fit history, not another live practice run.}\label{fig:convergence}
+\end{figure}
+\FloatBarrier
+
+\section{Discussion and Limitations}\label{sec:discussion}
+\subsection{Why the simple baseline was retained}
+The final method combines classroom rigid registration with exact surface matching and an explicit robust gate. Vectorization keeps exhaustive search practical for the actual mesh, so a search tree is not justified by the measured runtime. Patch medians bring the rough initial guess into a useful basin, and point-to-point ICP then achieves submillimeter practice scores without a more complex refinement. This retains a clear call structure and avoids claiming methods that are only discussed in the mathematical selection guide.
+
+The sampling policy is intentionally modest: its consecutive normal test neither guarantees uniform spatial coverage nor maximizes information. Repetition supplies fresh contacts, not repeated measurements of a fixed known landmark. Median patch representatives can be wrong when several contacts are outliers. A different surface, severe missing data or larger outlier fraction could require a revised plan or initialization, but those changes were not silently introduced into the reviewed version.
+
+\subsection{Error measures and covariance interpretation}
+Actual/predicted RMS ratios in the four practice runs are 0.819, 1.677, 1.090 and 1.634. A predicted RMS is not an upper bound for one realized error, and four sessions cannot establish statistical calibration. Tracking correlations, systematic distortion, robust selection, changing nearest points and non-smooth triangle normals are not fully represented by the independent fixed-local-normal model. The fixed-J Gaussian test validates linear propagation, not all ICP assumptions. Low surface residuals can also coexist with a wrong alignment, so actual practice TRE is evaluated separately. The finite correction $\mu$ is not an observed residual bias.
+
+\subsection{Repeatability, source discrepancies and physical scope}
+Two sequential seed-1 sessions had the same patches and true outlier indices, yet their 132 paired reference tips differed by 0.548186 mm RMS. Final actual RMS changed from 0.0700 to 0.1503 mm while the initial-guess score matched. Both passed; the cause is unverified. A seed therefore did not reproduce every tracker observation in this batch, and the sessions remain separate.
+
+We retain the handout/starter differences in target, inverse convention and noise, using the official client convention without modifying the simulator or weakening tests. Live seeds outside 1--3, alternative live outlier rates, physical interference, ergonomics and statistically powered end-to-end uncertainty trials were not run. Zero missing observations here is not universal visibility assurance.
+
+\section{Code Provenance and Verified Team Contributions}\label{sec:contrib}
+The official TA client, mesh loader, report structure and data are retained. The four student modules supply the scene/workflow, exact search, rigid/ICP solver and uncertainty model described here. The reviewed snapshot and evidence paths are cited for reproducibility.\cite{starter,implementation} The implemented consecutive-normal selection rule is credited to Ahmed's saved workflow rather than presented as an independent new sampling optimization.\cite{ahmed}
+
+\begin{table}[H]\centering\small
+\caption{Contributions supported by the project record; cover identities and signatures are left for the team. No unverified allocation of individual function authorship is assumed.}\label{tab:contrib}
+\begin{tabularx}{\linewidth}{@{}p{1.2in}Y@{}}\toprule
+Team member & Verified contribution\\\midrule
+Vincent & Directed the stepwise method reviews and approvals, selected the final sampling/registration scope, and specified final code-review and submission requirements.\\
+Ahmed & Supplied the consecutive-normal patch-selection approach adopted in \Fn{plan_patches}; its source commit is cited in code and here.\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Conclusion}
+The implemented design and registration pipeline satisfy the measured practice accuracy and runtime targets while keeping the algorithms simple and the public APIs unchanged. Exact vectorized closest-point search, patch-based coarse Arun/SVD alignment, and point-to-point ICP with MAD rejection produced actual TRE RMS below 0.151 mm in the four-session batch. Standalone execution and 97 offline tests support code portability and component correctness. Conditional covariance estimates, occasional false rejection and incomplete seed reproducibility remain explicit limits; the results do not guarantee unseen-session or physical surgical performance.
+\FloatBarrier
+
+\clearpage
+\appendix
+\section{Final Headless Fit: Patch and Sample Records}\label{sec:records}
+This appendix corresponds only to the fresh headless final cell in \cref{tab:notebook}, not to the earlier stepwise session or the four-session batch. Coordinates are reference-frame $d_k$ in mm. Each record retains its original server placement index. A flag of \texttt{MAD} means excluded by our estimator, not a known true outlier. There were no missing observations in this session. Numbers are rounded for printing; full precision is saved in the code evidence.\cite{implementation}
+
+\begin{longtable}{@{}rrrr@{}}
+\caption{Headless final fit: per-patch attempted, used and rejected sample counts.}\label{tab:patchcounts}\\
+\toprule Patch ID & Attempts & Used & Rejected\\\midrule\endfirsthead
+\toprule Patch ID & Attempts & Used & Rejected\\\midrule\endhead
+\midrule\multicolumn{4}{r}{Continued on next page}\endfoot
+\bottomrule\endlastfoot
+\ReportPatchRows
+\end{longtable}
+
+\noindent\textbf{MAD-rejected original indices (20):}
+\begin{quote}\small\ReportRejectedIndices\end{quote}
+\noindent\textbf{Used original indices (112):}
+\begin{quote}\small\ReportUsedIndices\end{quote}
+
+\begingroup\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{longtable}{@{}rrrrrrl@{}}
+\caption{All 132 headless sample positions and final point-to-surface residuals. All coordinates/distances are mm; used = retained, MAD = rejected.}\label{tab:samples}\\
+\toprule Index & Patch & $d_x$ & $d_y$ & $d_z$ & Residual & Status\\\midrule\endfirsthead
+\toprule Index & Patch & $d_x$ & $d_y$ & $d_z$ & Residual & Status\\\midrule\endhead
+\midrule\multicolumn{7}{r}{Continued on next page}\endfoot
+\bottomrule\endlastfoot
+\ReportSampleRows
+\end{longtable}
+\endgroup
+
+\section{Local Covariance and Reproduction Notes}\label{sec:appendcov}
+The complete saved covariance can be written compactly as $C_{\rm reg}=D\widetilde C D^T$, where $D$ scales the first three coordinates by $10^{-3}$ rad and the last three by $10^{-2}$ mm:
+\begin{gather}\label{eq:numericcov}
+D=\operatorname{diag}(10^{-3},10^{-3},10^{-3},10^{-2},10^{-2},10^{-2}),\notag\\[4pt]
+\widetilde C=\begin{pmatrix}\ReportCovarianceMatrix\end{pmatrix}.
+\end{gather}
+The matrix $\widetilde C$ is dimensionless. Unscaled rotational, translational and cross blocks have units rad$^2$, mm$^2$ and rad$\cdot$mm. The implementation's exact-input diagnostics identify signed normal residuals and transformed CT sample points; the legacy approximation is not active for this record.
+
+The report's generated tables and plots use the following saved artifact groups:
+\begin{itemize}[leftmargin=1.3em,itemsep=2pt]
+\item \Fn{experiments/results/step8/step8_practice_summary.json}: four live practice runs, scores, labels, clocks and repeatability comparison.
+\item \Fn{submission/verification/package_execution.json}: isolated submitted-notebook check and practice scores.
+\item \Fn{submission/verification/headless_report.json}: final transform, covariance, attempts, residuals and per-patch counts.
+\item \Fn{experiments/results/step4_benchmark.json}: exact-search workload, per-run timings and boundary-tie comparison.
+\item \Fn{report/evidence/evidence_summary.json}: sanitized source/data hashes and offline replay that reproduce these figures; no course credential is copied into this evidence file.
+\end{itemize}
+The Overleaf project includes all generated figure PDFs and table sources and needs no Python execution. Compile \Fn{main.tex} with XeLaTeX and BibTeX. Runtime code and course dependencies are in the separate code ZIP; report-build helpers, unit tests and development notes are not needed to compile the report.
+
+\clearpage
+\begingroup\raggedright
+\bibliographystyle{unsrt}
+\bibliography{references}
+\endgroup
+\end{document}

@@ -1,0 +1,37 @@
+{
+  "status": "VERIFIED",
+  "pages": 26,
+  "compiler": "Tectonic 0.17.0 / XeTeX; Overleaf engine XeLaTeX",
+  "undefined_references_or_citations": 0,
+  "overfull_boxes": 0,
+  "duplicate_algorithm_anchors": 0,
+  "source_unchanged": [
+    "src/student",
+    "TA infrastructure",
+    "data",
+    "original notebook",
+    "tests"
+  ],
+  "sample_table_records": 132,
+  "sample_table_used": 112,
+  "sample_table_MAD_flags": 20,
+  "sample_coordinate_print_precision_mm": 0.0001,
+  "residual_print_precision_mm": 1e-05,
+  "sample_tables_match_saved_report": true,
+  "credential_absent_from_report_sources": true,
+  "statistical_test": {
+    "kind": "fixed-J linear Gaussian model",
+    "trials": 400,
+    "mean_squared_mahalanobis": 6.0842,
+    "finite_sample_expected_mean": 6.1304,
+    "coverage_95": 0.953
+  },
+  "visual_review": "All pages rendered; critical flowcharts reviewed separately at higher resolution.",
+  "cover": "Assignment 2 format, blank names/JHED/signatures",
+  "runtime_changes": "none",
+  "git_publish": "not requested for this report; no commit or push performed",
+  "overleaf_zip_extracted_compile": "VERIFIED, fresh /tmp project, no external source paths",
+  "overleaf_zip_files": 10,
+  "pdf_sha256": "b72579b6d8499311395cd7291f32753b2465886c472c275e95f9b73ce1780a1b",
+  "overleaf_zip_sha256": "081c80c8e475a99e92f4eb1f71bc1f644610985c59f79ce89b8bf9f2131c9deb"
+}

@@ -15,7 +15,7 @@ import numpy as np
 
 JOINT_BOUND_MARGIN = 1e-8  # fraction of the feasible interval toward the smallest motion
 CLEARANCE_CONSUMPTION = 0.05  # fraction per control sample
-MINIMUM_CLEARANCE_MM = 0.0
+MINIMUM_CLEARANCE_MM = 0.05
 CENTERING_STIFFNESS_N_PER_MM = 0.1
 CENTERING_FORCE_CAP_N = 1.0
 
